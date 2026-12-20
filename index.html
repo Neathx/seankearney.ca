@@ -1044,6 +1044,12 @@ const BEHANCE_PHOTOS = {"59237541":["663a9659237541.5a7032f8c22c3.jpg","11723559
    state: "live" (finished), "" (in progress) or "plan" (not started).
    ====================================================================== */
 const PROJECTS = [
+  { slug: "drone-gear-inventory", kind: "Inventory system", title: "Drone gear inventory",
+    status: "In use, updated regularly", state: "live",
+    shots: ["drone-gear-inventory.jpg"],
+    text: "Every drone, battery and spare part we fly with, tracked by kit in InvenTree and kept up to date as gear goes out and comes back.",
+    more: ["An inventory system for a fleet of drone gear, built on InvenTree, an open-source inventory tool. Each field kit is its own location, so you can see at a glance what's in it, who has it and what shape everything is in.",
+           "I set up the structure, brought in the existing records and keep it current as kits go out to jobs and come back. Next up: printed QR labels, so a whole kit can be checked out with one scan."] },
   { slug: "neaths-battleground", kind: "Game for Mac, Linux and PC", title: "Neath's Battleground",
     status: "In development", state: "",
     shots: ["neaths-battleground.jpg"],
@@ -1138,6 +1144,22 @@ const ART = {
     <g fill="#E9EFF3">${Array.from({ length: 18 }, (_, i) => `<circle cx="${190 + (i % 9) * 15}" cy="${124 + Math.floor(i / 9) * 22}" r="4" opacity="${(i * 37) % 3 ? 1 : 0.3}"/>`).join('')}</g>
     <g fill="#556577">${Array.from({ length: 26 }, (_, i) => `<circle cx="${64 + i * 11}" cy="196" r="2.6"/>`).join('')}</g>`,
 };
+ART["drone-gear-inventory"] = `<rect width="400" height="300" fill="#D3DEE6"/>
+    <rect x="70" y="92" width="200" height="140" rx="16" fill="#1C2633"/>
+    <path d="M140 92 V74 a8 8 0 0 1 8 -8 h44 a8 8 0 0 1 8 8 V92" fill="none" stroke="#1C2633" stroke-width="10"/>
+    <rect x="70" y="150" width="200" height="6" fill="#556577"/>
+    <rect x="86" y="108" width="8" height="18" rx="2" fill="#556577"/><rect x="246" y="108" width="8" height="18" rx="2" fill="#556577"/>
+    <rect x="172" y="168" width="52" height="52" rx="4" fill="#fff"/>
+    <g fill="#1C2633">${(() => { let o = ''; const n = 9, c = 5;
+      const finder = (x, y) => x < 3 && y < 3 || x > 5 && y < 3 || x < 3 && y > 5;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const on = finder(x, y) ? !(x % 6 === 1 && y % 6 === 1) : ((x * 7 + y * 13 + x * y) % 3 === 0);
+        if (on) o += `<rect x="${176 + x * c}" y="${172 + y * c}" width="${c}" height="${c}"/>`;
+      } return o; })()}</g>
+    <g transform="translate(292 96)">
+      <rect width="66" height="136" rx="8" fill="#fff" stroke="#A7B9C7" stroke-width="2"/>
+      ${[0,1,2,3,4].map(i => `<rect x="10" y="${16 + i * 24}" width="12" height="12" rx="3" fill="${i < 3 ? '#F0BE2C' : 'none'}" stroke="#1C2633" stroke-width="2"/><rect x="28" y="${20 + i * 24}" width="${26 - (i % 2) * 8}" height="4" rx="2" fill="#A7B9C7"/>`).join('')}
+    </g>`;
 ART["pubg-pager"] = `<rect width="400" height="300" fill="#D3DEE6"/>
     <rect x="110" y="70" width="180" height="160" rx="22" fill="#1C2633"/>
     <rect x="130" y="92" width="140" height="70" rx="8" fill="#9DB08A"/>
