@@ -3,53 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sean Kearney — drone pilot, photographer, builder</title>
-<meta name="description" content="Photographer that now takes photos in the sky. Sean Kearney flies drones for a living, based in Toronto.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<title>Sean Kearney, drone pilot and photographer</title>
+<meta name="description" content="Photographer that now takes photos in the sky. Drone work, photo albums, projects, and drone missions you can fly yourself.">
+<link rel="canonical" href="https://seankearney.ca/">
+<!-- What people see when the link is shared in a message or post -->
+<meta property="og:type" content="website"><meta property="og:url" content="https://seankearney.ca/">
+<meta property="og:title" content="Sean Kearney, drone pilot and photographer"><meta property="og:description" content="Photographer that now takes photos in the sky. Drone work, photo albums, projects, and drone missions you can fly yourself.">
+<meta property="og:image" content="https://seankearney.ca/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sean Kearney over a contour map, with a drone flying past"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E9EFF3">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  try { if (localStorage.getItem('theme') === 'night') document.documentElement.dataset.theme = 'night'; } catch {}
+  // Some browsers block local fonts when the file is opened straight from a folder, so borrow Google's for previews only.
+  if (location.protocol === 'file:') document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@82..125,400..800&family=Newsreader:opsz@14..40&display=swap">');
+</script>
 <style>
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 400 800; font-stretch: 82% 125%; font-display: swap; }
+  @font-face { font-family: "Newsreader"; src: url("fonts/newsreader.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   :root {
     --sky: #E9EFF3;      /* page */
     --haze: #D3DEE6;     /* quiet fills */
     --contour: #A7B9C7;  /* map lines */
+    --index: #556577;    /* every fifth map line */
     --ink: #1C2633;      /* text */
     --slate: #556577;    /* secondary text */
+    --card: #FFFFFF;     /* raised cards */
     --hivis: #F0BE2C;    /* the one accent: aviation hi-vis */
+    --on-hivis: #1C2633;
+    --navy: #1C2633; --paper: #E9EFF3;   /* the same by day and night */
+    --drone: #1C2633; --drone-mid: #556577; --prop: #A7B9C7;
+    --lift: rgba(28,38,51,.45);
     --display: "Archivo", system-ui, sans-serif;
     --body: "Newsreader", Georgia, serif;
     --gutter: clamp(20px, 5vw, 72px);
+    color-scheme: light;
+  }
+  :root[data-theme="night"] {
+    --sky: #0F1722; --haze: #1D2938; --contour: #2C3D50; --index: #48617A; --ink: #E6EDF2; --slate: #9FB1C0; --card: #1A2534;
+    --drone: #DCE5EB; --drone-mid: #8DA0B0; --prop: #9FB1C0; --lift: rgba(0,0,0,.7);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 40px; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
-    margin: 0; position: relative;
-    background: var(--sky);
-    color: var(--ink);
+    margin: 0; position: relative; overflow-x: clip;
+    background: var(--sky); color: var(--ink);
     font: 400 1.125rem/1.6 var(--body);
     -webkit-font-smoothing: antialiased;
   }
+  button { font-family: var(--display); }
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { text-decoration-color: var(--hivis); text-decoration-thickness: 3px; }
   :focus-visible { outline: 3px solid var(--hivis); outline-offset: 3px; }
 
-  /* ---------- top bar ---------- */
+  /* ---------- top bar: slides away going down, comes back going up ---------- */
   .bar {
-    position: absolute; inset: 0 0 auto 0; z-index: 40;
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding: 24px var(--gutter);
+    position: fixed; inset: 0 0 auto 0; z-index: 40;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 18px var(--gutter);
     font-family: var(--display); font-size: 0.95rem;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), background-color .3s, box-shadow .3s;
   }
+  .bar.solid { background: color-mix(in srgb, var(--sky) 92%, transparent); box-shadow: 0 1px 0 var(--contour); padding-block: 10px; }
+  .bar.away:not(:focus-within) { transform: translateY(-101%); }
   .bar .home { font-weight: 700; text-decoration: none; }
-  .bar nav { display: flex; gap: clamp(14px, 3vw, 32px); }
-  .bar nav a { text-decoration: none; }
-  .bar nav a:hover { text-decoration: underline; text-decoration-color: var(--hivis); text-decoration-thickness: 3px; }
+  .bar nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); }
+  .bar nav a { text-decoration: none; padding: 6px 0; white-space: nowrap; }
+  .bar nav a:hover, .bar nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--hivis); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .theme { width: 40px; height: 40px; margin: -4px -8px -4px 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .theme:hover { background: var(--haze); }
+  .theme .sun, [data-theme="night"] .theme .moon { display: none; }
+  [data-theme="night"] .theme .sun { display: block; }
 
   /* ---------- hero ---------- */
   .hero {
-    position: relative; z-index: 1; background: var(--sky); min-height: min(92vh, 860px);
+    position: relative; z-index: 1; background: var(--sky); min-height: min(92vh, 860px); min-height: min(92svh, 860px);
     display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 120px var(--gutter) clamp(40px, 7vh, 80px);
+    padding: 120px var(--gutter) clamp(36px, 6vh, 72px);
     overflow: hidden;
   }
   #terrain { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -71,18 +104,31 @@
     font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.45;
     text-shadow: 0 0 6px var(--sky), 0 0 12px var(--sky), 0 0 18px var(--sky);
   }
+  .fly-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 22px; }
+  .fly-btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px 13px 18px; border: 0; border-radius: 999px;
+    background: var(--hivis); color: var(--on-hivis); font: 700 1.05rem var(--display); cursor: pointer;
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), background-color .2s;
+  }
+  .fly-btn:hover { background: #FFD257; transform: translateY(-2px); }
+  .fly-btn:focus-visible { outline-color: var(--ink); }
+  .fly-btn svg { width: 24px; height: 24px; }
+  .fly-btn[aria-busy="true"] { opacity: .7; cursor: progress; }
+  .fly-row small { font: 500 0.95rem var(--display); color: var(--slate); text-shadow: 0 0 6px var(--sky), 0 0 12px var(--sky); }
+
   /* ---------- drone ---------- */
+  .drone, .drone-shadow, .glow { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
   .drone, .drone-shadow {
-    position: absolute; left: 0; top: 0; z-index: 3;
-    width: clamp(64px, 8vw, 120px); aspect-ratio: 1;
-    margin: calc(clamp(64px, 8vw, 120px) / -2) 0 0 calc(clamp(64px, 8vw, 120px) / -2);
-    opacity: 0; will-change: transform;
+    --s: clamp(64px, 8vw, 120px); z-index: 3; width: var(--s); aspect-ratio: 1; margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
   }
   .drone { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .drone-shadow { z-index: 1; pointer-events: none; filter: blur(3px); }
   .drone-shadow * { fill: #1C2633 !important; stroke: none !important; }
-  .drone-shadow .prop-blur { opacity: .35; }
+  .drone-shadow .prop-blur { opacity: .35; } .drone-shadow .navl { display: none; }
   .drone svg, .drone-shadow svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .d1 { fill: var(--drone); } .d2 { fill: var(--drone-mid); } .d2s { stroke: var(--drone-mid); } .prop-blur { fill: var(--prop); }
+  .navl { opacity: 0; transition: opacity .4s; }
+  [data-theme="night"] .navl { opacity: 1; }
   .drone .prop { transform-box: fill-box; transform-origin: center; }
   @media (prefers-reduced-motion: no-preference) {
     .drone .prop { animation: spin .16s linear infinite; }
@@ -91,6 +137,12 @@
   }
   .drone .led { animation: led 1.1s steps(2, jump-none) infinite; }
   @keyframes led { 50% { opacity: .25; } }
+  /* Night only: the drone's spotlight, and the map lines it lights up. */
+  .glow { z-index: 0; width: 640px; height: 640px; margin: -400px 0 0 -320px; transform-origin: 50% 400px; mix-blend-mode: screen; pointer-events: none;
+    background: radial-gradient(46% 50% at 50% 34%, rgba(255,232,170,.30), rgba(255,225,150,.10) 48%, transparent 72%); }
+  #lit { position: absolute; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; z-index: 1; pointer-events: none; opacity: 0;
+    -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent); mask-image: radial-gradient(closest-side, #000 20%, transparent); }
+  [data-theme="night"] #lit { opacity: 1; }
 
   .marker {
     position: absolute; width: 14px; height: 14px; border-radius: 50%;
@@ -112,218 +164,96 @@
     font-variation-settings: "wdth" 112;
   }
   .lede { max-width: 58ch; color: var(--slate); margin: 0; }
-
-
-  /* ---------- drone photos ---------- */
-  .vf { padding: clamp(48px, 8vh, 96px) 10px 0; overflow-x: clip; }
-  @media (max-width: 760px) { .vf { padding-left: 8px; padding-right: 8px; } }
-  .mosaic {
-    display: grid; gap: 10px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: clamp(150px, 17vw, 300px);
-    grid-auto-flow: dense;
-  }
-  .mosaic .tile { position: relative; margin: 0; border-radius: 4px; overflow: hidden; background: var(--haze); cursor: zoom-in; }
-  .mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
-  .mosaic .tile:hover img { transform: scale(1.03); }
-  @media (max-width: 760px) {
-    .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 34vw; gap: 8px; }
-    .mosaic .tile { grid-column: span 1 !important; grid-row: span 2 !important; }
-    .mosaic .tile.wide { grid-column: span 2 !important; grid-row: span 1 !important; }
-  }
-
-  /* ---------- albums slider ---------- */
-  .albums {
-    position: relative; margin-top: clamp(64px, 10vh, 112px);
-    padding: clamp(48px, 8vh, 88px) 0 clamp(40px, 7vh, 72px);
-    color: var(--sky);
-    background:
-      radial-gradient(90% 70% at 15% 0%, rgba(240,190,44,.10), transparent 60%),
-      radial-gradient(80% 90% at 100% 100%, rgba(85,101,119,.55), transparent 70%),
-      linear-gradient(180deg, #243142 0%, #1C2633 55%, #161E29 100%);
-    box-shadow: 0 -24px 60px -28px rgba(28,38,51,.55), 0 24px 60px -28px rgba(28,38,51,.55);
-  }
-  .albums .ah-meta, .albums .card .d { color: #A7B9C7; }
-  .albums .back, .albums .ah-nav button { border-color: rgba(233,239,243,.7); color: var(--sky); }
-  .albums .back:hover, .albums .ah-nav button:hover { background: var(--sky); color: var(--ink); }
-  .albums .card .cover, .albums .shot { background: #2B394A; box-shadow: 0 18px 40px -22px rgba(0,0,0,.7); }
-  .albums :focus-visible { outline-color: var(--hivis); }
-  .albums-head {
-    padding: 0 var(--gutter); margin-bottom: 18px;
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
-  }
-  .albums-head h2 { margin: 0; }
-  .ah-meta { margin: 6px 0 0; color: var(--slate); }
-  .back {
-    display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px;
-    padding: 6px 14px 6px 9px; border: 1.5px solid var(--ink); border-radius: 999px;
-    background: none; color: var(--ink); font: 600 0.95rem var(--display); cursor: pointer;
-  }
-  .back:hover { background: var(--ink); color: var(--sky); }
-  .back[hidden] { display: none; }
-  .ah-nav { display: flex; gap: 8px; flex-shrink: 0; }
-  .ah-nav button {
-    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ink);
-    background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center;
-  }
-  .ah-nav button:hover { background: var(--ink); color: var(--sky); }
-  .rail {
-    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
-    padding: 4px var(--gutter) 24px; scroll-padding: 0 var(--gutter);
-    scroll-snap-type: x mandatory; scrollbar-width: none;
-    cursor: grab; user-select: none; -webkit-user-select: none;
-  }
-  .rail::-webkit-scrollbar { display: none; }
-  .rail.dragging { scroll-snap-type: none; cursor: grabbing; }
-  .rail img { -webkit-user-drag: none; }
-  .card {
-    flex: 0 0 auto; width: clamp(200px, 21vw, 300px); scroll-snap-align: start;
-    border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
-  }
-  .card .cover { display: block; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--haze); }
-  .card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
-  .card:hover img { transform: scale(1.04); }
-  .card .t { display: block; margin-top: 10px; font: 700 1.05rem/1.2 var(--display); }
-  .card .d { display: block; margin-top: 2px; color: var(--slate); font-size: 0.95rem; }
-  .shot {
-    flex: 0 0 auto; height: clamp(280px, 50vh, 500px); margin: 0; scroll-snap-align: start;
-    border-radius: 4px; overflow: hidden; background: var(--haze); cursor: zoom-in; min-width: 180px;
-  }
-  .shot img { display: block; height: 100%; width: auto; }
-  @media (max-width: 700px) {
-    .ah-nav { display: none; }
-    .card { width: 64vw; }
-    .shot { height: min(60vh, 420px); }
-  }
-
-  /* ---------- mission: map, route, drone layer ---------- */
-  #ground { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  #route { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; pointer-events: none; overflow: visible; }
-  #route .path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; opacity: .55; }
-  #route .flown { fill: none; stroke: var(--hivis); stroke-width: 3; stroke-linecap: round; }
-  #route .wp circle { fill: var(--sky); stroke: var(--ink); stroke-width: 2; }
-  #route .wp.passed circle { fill: var(--hivis); stroke: var(--hivis); }
-  #route .wp text { font: 700 13px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
-  #route .wp .name { font: 600 13px var(--display); fill: var(--slate); text-anchor: start; }
-  #flight { position: absolute; left: 0; top: 0; width: 100%; z-index: 30; overflow: hidden; pointer-events: none; }
-  #flight .drone { pointer-events: auto; filter: drop-shadow(0 0 1.5px rgba(255,255,255,.7)); }
-  .drone, .drone-shadow { opacity: 0; }
-
-  /* ---------- waypoint sections ---------- */
   .wp-sec { padding-top: clamp(88px, 15vh, 160px); }
-  .wp-sec .col { max-width: 36rem; }
-  .wp-sec.text-right .col { margin-left: auto; }
-  .wp-sec .col > p { margin: 0 0 1em; }
+  .wp-sec .col { max-width: 44rem; }
+  .wp-sec .col > p { margin: 0 0 1em; max-width: 36rem; }
   .big { font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; }
-  .chips { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips li {
-    font: 600 0.92rem var(--display); padding: 5px 13px; border-radius: 999px;
-    border: 1.5px solid var(--ink); background: var(--sky);
-  }
-  .stamp { color: var(--slate); font-size: 1rem; margin: 0 0 18px !important; }
-  .now-list { list-style: none; margin: 0; padding: 0; }
-  .now-list li { position: relative; padding: 13px 0 13px 30px; border-top: 1px solid var(--contour); background: var(--sky); }
-  .now-list li:last-child { border-bottom: 1px solid var(--contour); }
-  .now-list li::before {
-    content: ""; position: absolute; left: 3px; top: 24px; width: 10px; height: 10px; border-radius: 50%;
-    border: 2px solid var(--ink);
-  }
-  .now-list li:first-child::before { background: var(--hivis); border-color: var(--hivis); }
-  .specs { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-  .specs li { padding: 12px 0; border-top: 1px solid var(--contour); background: var(--sky); }
-  .specs b { display: block; font: 700 1.05rem var(--display); }
-  .specs span { color: var(--slate); font-size: 1rem; }
-  #photos.vf { padding-top: clamp(36px, 6vh, 64px); }
-  .wp-sec .col:has(.fleet) { max-width: 44rem; }
+  /* the film, with its six jobs as chapters */
+  .film { position: relative; z-index: 2; margin: 26px 0 10px; max-width: min(1240px, calc(90.5vw - var(--gutter))); }
+  .film-frame { position: relative; border-radius: 10px; overflow: hidden; background: var(--navy); box-shadow: 0 30px 60px -30px var(--lift); aspect-ratio: 16 / 9; }
+  .film-frame video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+  .film-play { position: absolute; left: 16px; bottom: 16px; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(28,38,51,.72); color: #fff; cursor: pointer; transition: opacity .25s, background-color .2s; }
+  .film-play:hover { background: var(--hivis); color: var(--on-hivis); }
+  .film-play .pa, .film.playing .film-play .pl { display: none; } .film.playing .film-play .pa { display: block; }
+  @media (hover: hover) { .film.playing .film-play:not(:focus-visible) { opacity: 0; } .film.playing .film-frame:hover .film-play { opacity: 1; } }
+  .film-jobs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 16px; }
+  .film-jobs li { background: var(--sky); }
+  .film-jobs button { display: block; width: 100%; padding: 6px 0 0; border: 0; background: none; color: var(--slate); text-align: left; cursor: pointer; font: inherit; }
+  .film-jobs button b { display: block; padding-bottom: 8px; font: 700 1.02rem/1.2 var(--display); transition: color .2s; }
+  .film-jobs button:hover b, .film-jobs li.on b { color: var(--ink); }
+  .film-jobs .prg { display: block; height: 4px; border-radius: 4px; background: var(--contour); overflow: hidden; } .film-jobs .prg i { display: block; height: 100%; background: var(--hivis); transform: scaleX(0); transform-origin: 0 50%; }
+  .film-jobs p { margin: 8px 0 0; color: var(--slate); font-size: 0.98rem; line-height: 1.4; }
+  @media (min-width: 761px) and (max-width: 1100px) { .film-jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; } }
   .fleet-title { margin: 34px 0 10px; font: 700 0.95rem var(--display); color: var(--slate); }
   .fleet { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-  .fleet li { padding: 10px 14px; border-radius: 6px; background: #fff; box-shadow: 0 1px 0 rgba(28,38,51,.08); }
+  .fleet li { padding: 10px 14px; border-radius: 6px; background: var(--card); box-shadow: 0 1px 0 rgba(28,38,51,.08); }
   .fleet b { display: block; font: 700 1rem var(--display); }
   .fleet span { color: var(--slate); font-size: 0.95rem; }
 
-  /* projects */
+  /* ---------- drone photos ---------- */
+  .vf { padding: clamp(36px, 6vh, 64px) 10px 0; }
+  .mosaic { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 17vw, 300px); }
+  .mosaic .tile { position: relative; margin: 0; padding: 0; border: 0; grid-row: span 2; border-radius: 4px; overflow: hidden; background: var(--haze); cursor: zoom-in; }
+  .mosaic .tile.wide { grid-column: span 4; }
+  .mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .mosaic .tile:hover img { transform: scale(1.03); }
+
+  /* ---------- projects ---------- */
   .projects-sec { padding-right: calc(var(--gutter) + 110px); }
   .projects-head { max-width: 40rem; margin-bottom: 26px; }
   .ptoggle {
-    display: inline-flex; align-items: center; gap: 10px; margin-top: 6px;
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 16px;
     padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--ink);
     background: var(--sky); color: var(--ink); font: 700 1rem var(--display); cursor: pointer;
   }
   .ptoggle:hover { background: var(--ink); color: var(--sky); }
-  .ptoggle .pt-count { font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--hivis); color: var(--ink); font-size: 0.85rem; }
+  .ptoggle .pt-count { font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--hivis); color: var(--on-hivis); font-size: 0.85rem; }
   .ptoggle svg { transition: transform .3s; }
   .ptoggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  /* The arrow dips twice, rests, then does it again, until the list is opened. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ptoggle[aria-expanded="false"] svg { animation: nudge 2.6s cubic-bezier(.4,0,.3,1) infinite; }
+    @keyframes nudge { 0%, 46%, 100% { transform: none; } 12% { transform: translateY(5px); } 23% { transform: none; } 34% { transform: translateY(5px); } }
+  }
   .pdrawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s cubic-bezier(.2,.8,.2,1); }
   .pdrawer.open { grid-template-rows: 1fr; }
-  .pdrawer-in { overflow: hidden; min-height: 0; }
-  .pdrawer-in .pgrid { padding: 4px 2px 8px; }
+  .pdrawer-in { overflow: hidden; min-height: 0; margin: 0 -20px; padding: 0 20px; }
+  .pdrawer-in .pgrid { padding: 6px 0 40px; }
   @media (prefers-reduced-motion: reduce) { .pdrawer { transition: none; } }
-  .fleet.cams { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
-  .pcard { margin: 0; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 0 rgba(28,38,51,.08), 0 18px 36px -24px rgba(28,38,51,.45); display: flex; flex-direction: column; }
-  .pcard .art { aspect-ratio: 4 / 3; background: var(--haze); overflow: hidden; }
+  .pcard {
+    margin: 0; background: var(--card); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+    box-shadow: 0 1px 0 rgba(28,38,51,.08), 0 18px 36px -24px var(--lift);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  }
+  .pcard:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(28,38,51,.08), 0 26px 44px -24px var(--lift); }
+  .pcard .art { aspect-ratio: 4 / 3; background: #D3DEE6; overflow: hidden; }
   .pcard .art svg, .pcard .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  [data-theme="night"] .pcard .art svg, [data-theme="night"] .pm-media svg { filter: brightness(.86); }
   .pcard .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .pcard .kind { font: 600 0.85rem var(--display); color: var(--slate); }
   .pcard h3 { margin: 0; font: 700 1.25rem/1.15 var(--display); font-variation-settings: "wdth" 104; }
   .pcard p { margin: 0; font-size: 1rem; line-height: 1.5; flex: 1; }
   .pcard .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 10px; }
   .status { font: 600 0.82rem var(--display); padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--ink); white-space: nowrap; }
-  .status.live { background: var(--hivis); border-color: var(--hivis); }
+  .status.live { background: var(--hivis); border-color: var(--hivis); color: var(--on-hivis); }
   .status.plan { border-style: dashed; color: var(--slate); border-color: var(--slate); }
-  .pcard .foot a { font: 600 0.9rem var(--display); }
-
-  /* gear */
-  .gear-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 32px; margin-top: 22px; }
-  .gear-grid h3 { margin: 0 0 4px; font: 700 0.95rem var(--display); color: var(--slate); }
-  .gear-grid ul { list-style: none; padding: 0; margin: 0 0 14px; }
-  .gear-grid li { padding: 10px 0; border-top: 1px solid var(--contour); background: var(--sky); }
-  .gear-grid b { display: block; font: 700 1.02rem var(--display); }
-  .gear-grid span { color: var(--slate); font-size: 0.98rem; }
-  .gear-sec .col { max-width: 44rem; }
-
-  /* telemetry */
-  .telemetry {
-    position: fixed; right: 16px; bottom: 16px; z-index: 35; pointer-events: none;
-    display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 10px;
-    background: rgba(28,38,51,.88); color: #fff; backdrop-filter: blur(6px);
-    font: 600 13px/1 var(--display); font-variation-settings: "wdth" 82; font-variant-numeric: tabular-nums;
-    opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s;
-  }
-  .telemetry.on { opacity: 1; transform: none; }
-  .telemetry small { display: block; font-size: 10.5px; font-weight: 500; opacity: .65; margin-bottom: 4px; }
-  .telemetry .next b { color: var(--hivis); }
-  .tbatt { display: inline-block; position: relative; width: 20px; height: 10px; border: 1.5px solid #fff; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .tbatt::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; background: #fff; }
-  .tbatt i { position: absolute; left: 1px; top: 1px; bottom: 1px; background: #fff; border-radius: 1px; }
-
-  @media (max-width: 760px) {
-    .bar nav a:not(.keep) { display: none; }
-    .wp-sec .col, .gear-sec .col { max-width: none; padding-right: 40px; }
-    .wp-sec.text-right .col { margin-left: 0; }
-    .specs { grid-template-columns: 1fr; }
-    .projects-sec { padding-right: calc(var(--gutter) + 34px); }
-    .telemetry { left: 50%; right: auto; transform: translate(-50%, 12px); gap: 12px; padding: 8px 12px; font-size: 12px; }
-    .telemetry.on { transform: translate(-50%, 0); }
-    .telemetry .flown { display: none; }
-    .telemetry .w { display: none; }
-    .telemetry b { white-space: nowrap; }
-    .telemetry small { font-size: 10px; margin-bottom: 3px; }
-  }
-
-  /* ---------- project details ---------- */
-  .pcard { cursor: pointer; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
-  .pcard:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(28,38,51,.08), 0 26px 44px -24px rgba(28,38,51,.55); }
   .pcard .more-cue { font: 600 0.88rem var(--display); color: var(--slate); }
   .pcard:hover .more-cue { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hivis); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+
+  /* project details */
   dialog.pmodal {
     width: min(980px, 94vw); max-height: 90vh; padding: 0; border: 0; border-radius: 10px;
-    background: var(--sky); color: var(--ink); overflow: auto;
+    background: var(--sky); color: var(--ink); overflow: auto; overscroll-behavior: contain;
     box-shadow: 0 40px 80px -30px rgba(0,0,0,.6);
   }
-  dialog.pmodal::backdrop { background: rgba(28,38,51,.72); }
+  dialog.pmodal::backdrop { background: rgba(14,20,29,.74); }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.pmodal[open] { animation: rise .35s cubic-bezier(.2,.8,.2,1); }
+    @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  }
   .pm-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .pm-left { background: var(--ink); display: flex; flex-direction: column; }
+  .pm-left { background: var(--navy); display: flex; flex-direction: column; }
   .pm-media { flex: 1; min-height: 340px; display: grid; place-items: center; }
   .pm-media img { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; }
   .pm-media svg { display: block; width: 100%; height: 100%; }
@@ -333,7 +263,7 @@
   .pm-thumbs button.on { border-color: var(--hivis); opacity: 1; }
   .pm-thumbs img { width: 100%; height: 100%; object-fit: cover; }
   .pm-info { padding: clamp(22px, 3vw, 36px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .pm-kind { font: 600 0.9rem var(--display); color: var(--slate); }
+  .pm-kind { font: 600 0.9rem var(--display); color: var(--slate); padding-right: 80px; }
   .pm-title { margin: 0; font: 800 clamp(1.6rem, 3vw, 2.2rem)/1.1 var(--display); font-variation-settings: "wdth" 108; }
   .pm-text p { margin: 0 0 0.9em; }
   .pm-text { margin-top: 10px; }
@@ -341,26 +271,90 @@
   .pm-link[hidden] { display: none; }
   .pm-close {
     position: absolute; top: 12px; right: 12px; font: 600 0.9rem var(--display); color: var(--ink);
-    background: var(--sky); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer;
+    background: var(--sky); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer;
     box-shadow: 0 2px 10px rgba(0,0,0,.25);
   }
-  dialog.pmodal form { margin: 0; }
-  @media (max-width: 760px) {
-    .pm-grid { grid-template-columns: 1fr; }
-    .pm-media { min-height: 220px; }
-    .pm-media img { max-height: 52vh; }
+  dialog form { margin: 0; }
+
+  /* ---------- albums ---------- */
+  .albums {
+    margin-top: clamp(64px, 10vh, 112px);
+    padding: clamp(48px, 8vh, 88px) 0 clamp(40px, 7vh, 72px);
+    color: var(--paper);
+    background:
+      radial-gradient(90% 70% at 15% 0%, rgba(240,190,44,.10), transparent 60%),
+      radial-gradient(80% 90% at 100% 100%, rgba(85,101,119,.55), transparent 70%),
+      linear-gradient(180deg, #243142 0%, #1C2633 55%, #161E29 100%);
+    box-shadow: 0 -24px 60px -28px rgba(28,38,51,.55), 0 24px 60px -28px rgba(28,38,51,.55);
   }
+  .albums-head { padding: 0 var(--gutter); margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .albums-head h2 { margin: 0; }
+  .ah-meta { margin: 6px 0 0; color: #A7B9C7; }
+  .back, .ah-nav button, .chips button { border: 1.5px solid rgba(233,239,243,.7); background: none; color: var(--paper); cursor: pointer; }
+  .back:hover, .ah-nav button:hover, .chips button:hover { background: var(--paper); color: var(--navy); }
+  .back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 8px 16px 8px 11px; border-radius: 999px; font: 600 0.95rem var(--display); }
+  .back[hidden], .chips[hidden] { display: none; }
+  .ah-nav { display: flex; gap: 8px; flex-shrink: 0; }
+  .ah-nav button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+  .chips { display: flex; gap: 8px; padding: 0 var(--gutter); margin: 0 0 20px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: none; padding: 8px 15px; border-radius: 999px; border-color: rgba(233,239,243,.35); font: 600 0.92rem var(--display); }
+  .chips button[aria-pressed="true"] { background: var(--hivis); border-color: var(--hivis); color: var(--on-hivis); }
+  .rail {
+    display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+    padding: 4px var(--gutter) 24px; scroll-padding: 0 var(--gutter);
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    cursor: grab; user-select: none; -webkit-user-select: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail.dragging { scroll-snap-type: none; cursor: grabbing; }
+  .rail img { -webkit-user-drag: none; }
+  .card { flex: 0 0 auto; width: clamp(200px, 21vw, 300px); scroll-snap-align: start; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .card .cover, .shot { background: #2B394A; box-shadow: 0 18px 40px -22px rgba(0,0,0,.7); }
+  .card .cover { display: block; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; }
+  .card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .card:hover img { transform: scale(1.04); }
+  .card .t { display: block; margin-top: 10px; font: 700 1.05rem/1.2 var(--display); }
+  .card .d { display: block; margin-top: 2px; color: #A7B9C7; font-size: 0.95rem; }
+  .shot { flex: 0 0 auto; height: clamp(280px, 50vh, 500px); margin: 0; padding: 0; border: 0; scroll-snap-align: start; border-radius: 4px; overflow: hidden; cursor: zoom-in; min-width: 180px; }
+  .shot img { display: block; height: 100%; width: auto; }
+
+  /* ---------- mission: map, route, drone layer ---------- */
+  #ground, #route, #flight { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+  #ground canvas:not(#lit) { position: absolute; left: 0; width: 100%; }
+  #route .path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; opacity: .55; }
+  #route .flown { fill: none; stroke: var(--hivis); stroke-width: 3; stroke-linecap: round; }
+  #route .wp circle { fill: var(--sky); stroke: var(--ink); stroke-width: 2; }
+  #route .wp.passed circle { fill: var(--hivis); stroke: var(--hivis); }
+  #route .wp text { font: 700 13px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  #route .wp.passed text:not(.name) { fill: var(--on-hivis); }
+  #route .wp .name { font: 600 13px var(--display); fill: var(--slate); }
+  #flight { z-index: 30; }
+  #flight .drone { pointer-events: auto; filter: drop-shadow(0 0 1.5px rgba(255,255,255,.7)); }
+  [data-theme="night"] #flight .drone { filter: none; }
+
+  /* telemetry */
+  .telemetry {
+    position: fixed; right: 16px; bottom: 16px; z-index: 35; pointer-events: none;
+    display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 10px;
+    background: rgba(28,38,51,.92); color: #fff;
+    font: 600 13px/1 var(--display); font-variation-settings: "wdth" 85; font-variant-numeric: tabular-nums;
+    opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s;
+  }
+  .telemetry.on { opacity: 1; transform: none; }
+  .telemetry small { display: block; font-size: 10.5px; font-weight: 500; opacity: .7; margin-bottom: 4px; }
+  .telemetry .next b { color: var(--hivis); }
+  .tbatt { display: inline-block; position: relative; width: 20px; height: 10px; border: 1.5px solid #fff; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .tbatt::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; background: #fff; }
+  .tbatt i { position: absolute; left: 1px; top: 1px; bottom: 1px; background: #fff; border-radius: 1px; }
 
   /* ---------- Find me: landing pads ---------- */
-  .cC { padding-top: clamp(80px, 12vh, 130px); }
-  @media (max-width: 640px) { .cC .pads { margin: 0 calc(var(--gutter) * -0.5); } }
-  /* C: landing pads */
-  .cC { min-height: 78vh; text-align: center; }
+  .cC { padding-top: clamp(80px, 12vh, 130px); min-height: 78vh; text-align: center; }
   .cC-title { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 6px; }
   .cC-sub { color: var(--slate); margin: 0 0 40px; }
   .if-touch { display: none; }
   @media (hover: none) { .if-hover { display: none; } .if-touch { display: inline; } }
-  .pads { display: flex; justify-content: center; gap: clamp(16px, 6vw, 90px); flex-wrap: nowrap; }
+  .pads { display: flex; justify-content: center; gap: clamp(16px, 6vw, 90px); }
   .lpad { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--ink); }
   .lp-ring {
     position: relative; width: clamp(96px, 15vw, 180px); aspect-ratio: 1; border-radius: 50%;
@@ -368,79 +362,106 @@
     transition: border-color .25s, box-shadow .25s, transform .25s;
   }
   .lp-ring::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 2px dashed var(--slate); }
-  .lp-ico { width: 34%; height: 34%; color: var(--ink); transition: opacity .25s; }
+  .lp-ico { width: 34%; height: 34%; transition: opacity .25s; }
   .lp-ico svg { width: 100%; height: 100%; }
-  .lp-h { position: absolute; font: 800 clamp(1.4rem, 3vw, 2.6rem) var(--display); color: var(--contour); opacity: 0; transition: opacity .25s; }
   .lp-ring.landed { border-color: var(--hivis); box-shadow: 0 0 0 8px rgba(240,190,44,.25); }
   .lp-ring.landed .lp-ico { opacity: 0; }
-  .lp-ring.landed .lp-h { opacity: 1; }
   .lpad:hover .lp-ring, .lpad:focus-visible .lp-ring { transform: translateY(-3px); border-color: var(--hivis); }
   .lpad b { font: 800 clamp(1.1rem, 2.2vw, 1.6rem) var(--display); }
   .lpad small { color: var(--slate); font-size: 0.95rem; }
   .lpad:hover b { text-decoration: underline; text-decoration-color: var(--hivis); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
-  /* ---------- full-size view ---------- */
-  dialog.lightbox {
-    border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh;
-  }
-  dialog.lightbox::backdrop { background: rgba(28,38,51,.88); }
-  dialog.lightbox img { display: block; max-width: 94vw; max-height: 88vh; border-radius: 4px; }
-  dialog.lightbox form { position: absolute; top: 10px; right: 10px; margin: 0; }
-  dialog.lightbox button {
-    font: 600 0.95rem var(--display); color: var(--ink); background: var(--sky);
-    border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer;
-  }
-  /* ---------- contact ---------- */
-  .contact { padding-bottom: clamp(64px, 10vh, 112px); }
-  .contact > div { min-width: 0; }
-  .links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px clamp(24px, 4vw, 56px); }
-  .links a {
-    font-family: var(--display); font-weight: 700; font-variation-settings: "wdth" 112;
-    font-size: clamp(1.6rem, 4vw, 3rem); line-height: 1.2;
-  }
+  /* ---------- photo viewer ---------- */
+  dialog.lightbox { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #0E141D; color: #fff; overflow: hidden; }
+  dialog.lightbox:not([open]) { display: none; }
+  dialog.lightbox::backdrop { background: #0E141D; }
+  .lb-stage { position: absolute; inset: 0 0 58px; display: grid; place-items: center; touch-action: pan-y pinch-zoom; }
+  .lb-stage img { max-width: 100%; max-height: calc(100vh - 58px); max-height: calc(100dvh - 58px); object-fit: contain; -webkit-user-drag: none; user-select: none; }
+  .lb-bar { position: absolute; inset: auto 0 0 0; height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 600 0.95rem var(--display); }
+  .lb-cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-n { color: #A7B9C7; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lightbox button { position: absolute; border: 0; cursor: pointer; color: #fff; background: rgba(28,38,51,.72); border-radius: 999px; font: 600 0.95rem var(--display); }
+  .lightbox button:hover { background: #fff; color: var(--navy); }
+  .lb-close { top: 14px; right: 14px; padding: 10px 18px; }
+  .lb-prev, .lb-next { top: calc(50% - 53px); width: 48px; height: 48px; display: grid; place-items: center; }
+  .lb-prev { left: 14px; } .lb-next { right: 14px; }
+  .lightbox.single .lb-prev, .lightbox.single .lb-next { display: none; }
+  @media (hover: none) and (max-width: 760px) { .lb-prev, .lb-next { display: none; } }
 
-  footer {
-    padding: 24px var(--gutter); border-top: 1px solid var(--contour);
-    color: var(--slate); font-size: 0.95rem;
+  footer { position: relative; z-index: 1; padding: 24px var(--gutter); border-top: 1px solid var(--contour); color: var(--slate); font-size: 0.95rem; }
+
+  /* ---------- small screens ---------- */
+  @media (max-width: 760px) {
+    .bar { padding: 12px var(--gutter); font-size: 0.92rem; } .bar.solid { padding-block: 6px; }
+    .bar .home { display: none; }
+    .bar nav { width: 100%; justify-content: space-between; gap: 10px; }
+    .wp-sec .col { max-width: none; padding-right: 40px; }
+    .film { margin: 20px calc(var(--gutter) * -1 + 8px) 6px; max-width: none; } .film-frame { border-radius: 6px; } .film-play { left: 10px; bottom: 10px; width: 42px; height: 42px; }
+    .film-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; padding: 0 calc(var(--gutter) - 8px); } .film-jobs p { display: none; } .film-jobs li.on p { display: block; } .film-jobs button { padding: 9px 0 6px; }
+    .film-jobs li { display: contents; } .film-jobs li button { order: 0; } .film-jobs li p { order: 1; grid-column: 1 / -1; min-height: 2.8em; background: var(--sky); }
+    .fleet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vf { padding-left: 8px; padding-right: 8px; }
+    .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 34vw; gap: 8px; }
+    .mosaic .tile.wide { grid-column: span 2; }
+    .projects-sec { padding-right: calc(var(--gutter) + 34px); }
+    .ah-nav { display: none; }
+    .card { width: 64vw; } .shot { height: min(60vh, 420px); }
+    .pm-grid { grid-template-columns: 1fr; } .pm-media { min-height: 220px; } .pm-media img { max-height: 52vh; }
+    .telemetry { left: 50%; right: auto; transform: translate(-50%, 12px); gap: 12px; padding: 8px 12px; font-size: 12px; }
+    .telemetry.on { transform: translate(-50%, 0); }
+    .telemetry .flown, .telemetry .w { display: none; }
+    .telemetry b { white-space: nowrap; }
+    .telemetry small { font-size: 10px; margin-bottom: 3px; }
+    .cC .pads { margin: 0 calc(var(--gutter) * -0.5); }
+    footer { padding-bottom: 84px; }
   }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  .pcard { position: relative; }
+  .pcard h3 button { font: inherit; font-variation-settings: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .pcard h3 button::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+  .pcard h3 button:focus-visible { outline: none; } .pcard h3 button:focus-visible::after { outline: 3px solid var(--hivis); outline-offset: -3px; }
 </style>
 </head>
 <body>
 
-<canvas id="ground" aria-hidden="true"></canvas>
+<div id="ground" aria-hidden="true"><canvas id="lit"></canvas></div>
 <svg id="route" aria-hidden="true"></svg>
 <div id="flight" aria-hidden="true">
-    <div class="drone-shadow" id="droneShadow" aria-hidden="true"></div>
-    <div class="drone" id="drone" >
+    <div class="glow" id="glow"></div>
+    <div class="drone-shadow" id="droneShadow"></div>
+    <div class="drone" id="drone">
       <svg viewBox="-100 -100 200 200">
         <!-- arms -->
-        <g stroke="#556577" stroke-width="9" stroke-linecap="round">
+        <g class="d2s" stroke-width="9" stroke-linecap="round">
           <line x1="-58" y1="-58" x2="58" y2="58"/><line x1="58" y1="-58" x2="-58" y2="58"/>
         </g>
         <!-- motors and props: blurred disc plus one blade each -->
         <g>
-          <circle class="prop-blur" cx="-58" cy="-58" r="36" fill="#A7B9C7" opacity=".35"/>
-          <circle class="prop-blur" cx="58" cy="-58" r="36" fill="#A7B9C7" opacity=".35"/>
-          <circle class="prop-blur" cx="-58" cy="58" r="36" fill="#A7B9C7" opacity=".35"/>
-          <circle class="prop-blur" cx="58" cy="58" r="36" fill="#A7B9C7" opacity=".35"/>
-          <g class="prop"><rect x="-94" y="-61" width="72" height="6" rx="3" fill="#1C2633" opacity=".55"/></g>
-          <g class="prop ccw"><rect x="22" y="-61" width="72" height="6" rx="3" fill="#1C2633" opacity=".55"/></g>
-          <g class="prop ccw"><rect x="-94" y="55" width="72" height="6" rx="3" fill="#1C2633" opacity=".55"/></g>
-          <g class="prop"><rect x="22" y="55" width="72" height="6" rx="3" fill="#1C2633" opacity=".55"/></g>
-          <circle cx="-58" cy="-58" r="10" fill="#1C2633"/><circle cx="58" cy="-58" r="10" fill="#1C2633"/>
-          <circle cx="-58" cy="58" r="10" fill="#1C2633"/><circle cx="58" cy="58" r="10" fill="#1C2633"/>
+          <circle class="prop-blur" cx="-58" cy="-58" r="36" opacity=".35"/>
+          <circle class="prop-blur" cx="58" cy="-58" r="36" opacity=".35"/>
+          <circle class="prop-blur" cx="-58" cy="58" r="36" opacity=".35"/>
+          <circle class="prop-blur" cx="58" cy="58" r="36" opacity=".35"/>
+          <g class="prop"><rect x="-94" y="-61" width="72" height="6" rx="3" class="d1" opacity=".55"/></g>
+          <g class="prop ccw"><rect x="22" y="-61" width="72" height="6" rx="3" class="d1" opacity=".55"/></g>
+          <g class="prop ccw"><rect x="-94" y="55" width="72" height="6" rx="3" class="d1" opacity=".55"/></g>
+          <g class="prop"><rect x="22" y="55" width="72" height="6" rx="3" class="d1" opacity=".55"/></g>
+          <circle cx="-58" cy="-58" r="10" class="d1"/><circle cx="58" cy="-58" r="10" class="d1"/>
+          <circle cx="-58" cy="58" r="10" class="d1"/><circle cx="58" cy="58" r="10" class="d1"/>
         </g>
+        <!-- lights, only after dark: red in front, green behind -->
+        <g class="navl"><g fill="#FF4D4D"><circle cx="-58" cy="-74" r="15" opacity=".25"/><circle cx="58" cy="-74" r="15" opacity=".25"/><circle cx="-58" cy="-74" r="5"/><circle cx="58" cy="-74" r="5"/></g>
+          <g fill="#3DDC84"><circle cx="-58" cy="74" r="15" opacity=".25"/><circle cx="58" cy="74" r="15" opacity=".25"/><circle cx="-58" cy="74" r="5"/><circle cx="58" cy="74" r="5"/></g></g>
         <!-- body, camera at the nose (pointing up = forward) -->
-        <rect x="-24" y="-34" width="48" height="68" rx="16" fill="#1C2633"/>
-        <rect x="-15" y="-22" width="30" height="34" rx="8" fill="#556577"/>
-        <circle cx="0" cy="-42" r="9" fill="#1C2633"/>
+        <rect x="-24" y="-34" width="48" height="68" rx="16" class="d1"/>
+        <rect x="-15" y="-22" width="30" height="34" rx="8" class="d2"/>
+        <circle cx="0" cy="-42" r="9" class="d1"/>
         <circle cx="0" cy="-42" r="4.5" fill="#A7B9C7"/>
         <circle class="led" cx="0" cy="26" r="4" fill="#F0BE2C"/>
       </svg>
     </div>
 </div>
 <div class="telemetry" id="telemetry" aria-hidden="true">
-  <span class="next"><small>Next<span class="w"> waypoint</span></small><b id="tNext">About</b></span>
+  <span class="next"><small>Next<span class="w"> waypoint</span></small><b id="tNext">Drone work</b></span>
   <span><small>Altitude</small><b id="tAlt">0 m</b></span>
   <span class="flown"><small>Flown</small><b id="tDist">0.0 km</b></span>
   <span><small>Battery</small><b><i class="tbatt"><i id="tBattFill"></i></i><span id="tBatt">100%</span></b></span>
@@ -449,10 +470,14 @@
 <header class="bar">
   <a class="home" href="/">Sean Kearney</a>
   <nav aria-label="Main">
-    <a class="keep" href="#work">Drone work</a>
-    <a class="keep" href="#projects">Projects</a>
+    <a href="#work">Drone work</a>
+    <a href="#projects">Projects</a>
     <a href="#albums">Albums</a>
-    <a class="keep" href="#contact">Contact</a>
+    <a href="#contact">Contact</a>
+    <button class="theme" id="theme" type="button" aria-label="Night flight" title="Night flight" aria-pressed="false">
+      <svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
   </nav>
 </header>
 
@@ -462,19 +487,35 @@
     <div class="marker" id="marker" aria-hidden="true"></div>
     <h1 id="name"><span>Sean</span><span>Kearney</span></h1>
     <p class="intro">Photographer that now takes photos in the sky. I fly drones for a living. Based in Toronto.</p>
+    <div class="fly-row">
+      <button class="fly-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7.5h10a5 5 0 0 1 5 5.2c0 3-1.2 5.3-3 5.3s-2.3-2.5-4-2.5H9c-1.7 0-2.2 2.5-4 2.5s-3-2.3-3-5.3a5 5 0 0 1 5-5.2Z"/><circle cx="7.6" cy="12" r="1.3"/><circle cx="16.4" cy="12" r="1.3"/></svg>
+        <span>Take the controls</span></button>
+      <small>Inspect turbines, map a roof or race FPV, in 3D</small>
+    </div>
   </section>
 
 
-  <section id="work" class="wp-sec" data-x="0.84" data-name="Drone work" aria-labelledby="workTitle">
+  <section id="work" class="wp-sec" data-x="0.925" data-name="Drone work" aria-labelledby="workTitle">
     <div class="col">
       <h2 id="workTitle">Drone work</h2>
-      <p class="big">I fly enterprise drones for inspection work, mostly wind turbines, plus thermal mapping of buildings and sites. I also fly mapping and survey missions for construction, and shoot aerial photo and video for marketing.</p>
-      <ul class="specs">
-        <li><b>Wind turbine inspections</b><span>Close-up blade and tower imagery</span></li>
-        <li><b>Thermal mapping</b><span>Heat loss and hot spots, mapped from above</span></li>
-        <li><b>Construction and surveying</b><span>Site progress, mapping and survey flights</span></li>
-        <li><b>Marketing</b><span>Aerial photo and video that sells a place</span></li>
-      </ul>
+      <p class="big">I fly enterprise drones for a living: mostly wind turbine inspections, plus thermal scans, mapping and construction surveys. Here&rsquo;s what that looks like.</p>
+    </div>
+    <div class="film" id="film">
+      <div class="film-frame">
+        <video id="filmVideo" muted loop playsinline preload="none" poster="film/poster.jpg" width="1600" height="900" aria-label="Animated film showing drones at work on six kinds of job"></video>
+        <button class="film-play" id="filmPlay" type="button" aria-label="Play the film"><svg class="pl" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pa" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+      </div>
+      <ol class="film-jobs" id="filmJobs">
+        <li><button type="button" aria-describedby="job0"><b>Wind turbines</b><i class="prg"><i></i></i></button><p id="job0">Close-up blade photos that catch wear, cracks and lightning damage early.</p></li>
+        <li><button type="button" aria-describedby="job1"><b>Solar fields</b><i class="prg"><i></i></i></button><p id="job1">Thermal passes over whole arrays, so one hot cell stands out from thousands.</p></li>
+        <li><button type="button" aria-describedby="job2"><b>Thermal scans</b><i class="prg"><i></i></i></button><p id="job2">Roofs mapped at dusk to find heat leaks and wet insulation.</p></li>
+        <li><button type="button" aria-describedby="job3"><b>Bridges</b><i class="prg"><i></i></i></button><p id="job3">Steel and concrete up close, often without closing a lane.</p></li>
+        <li><button type="button" aria-describedby="job4"><b>Parking lots</b><i class="prg"><i></i></i></button><p id="job4">One sharp map of the whole lot, with every crack and pothole marked.</p></li>
+        <li><button type="button" aria-describedby="job5"><b>Marketing</b><i class="prg"><i></i></i></button><p id="job5">Aerial photo and video that sells a place.</p></li>
+      </ol>
+    </div>
+    <div class="col">
       <h3 class="fleet-title">Drones I fly</h3>
       <ul class="fleet">
         <li><b>DJI Matrice 400</b><span>Heavy-lift inspections</span></li>
@@ -486,7 +527,7 @@
       </ul>
       <h3 class="fleet-title">Cameras</h3>
       <ul class="fleet cams">
-        <li><b>Sony mirrorless camera</b></li>
+        <li><b>Sony A7C II</b></li>
         <li><b>DJI Osmo Action 5</b></li>
       </ul>
     </div>
@@ -516,14 +557,15 @@
           All albums
         </button>
         <h2 id="albumsTitle">Albums</h2>
-        <p class="ah-meta" id="albumsMeta"></p>
+        <p class="ah-meta" id="albumsMeta" aria-live="polite"></p>
       </div>
       <div class="ah-nav">
         <button id="railPrev" aria-label="Scroll left"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button id="railNext" aria-label="Scroll right"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
-    <div class="rail" id="rail" aria-live="polite"></div>
+    <div class="chips" id="albumChips" role="group" aria-label="Filter albums"></div>
+    <div class="rail" id="rail"></div>
   </section>
 
   <section id="contact" class="cC" aria-labelledby="contactTitle">
@@ -531,22 +573,23 @@
     <p class="cC-sub"><span class="if-hover">Hover a pad and the drone will land on it.</span><span class="if-touch">Pick a pad to land on.</span></p>
     <div class="pads">
       <a class="lpad" href="https://github.com/Neathx" rel="noopener" data-pad>
-        <span class="lp-ring"><span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lp-h">H</span></span>
+        <span class="lp-ring"><span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
         <b>GitHub</b><small>@Neathx</small>
       </a>
       <a class="lpad" href="https://www.instagram.com/seankearne/" rel="noopener" data-pad>
-        <span class="lp-ring" id="pad"><span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7 10 4.5h4L15.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="lp-h">H</span></span>
+        <span class="lp-ring" id="pad"><span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7 10 4.5h4L15.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span>
         <b>Instagram</b><small>@seankearne</small>
       </a>
       <a class="lpad" href="https://www.linkedin.com/in/sean-kearney-225b21214/" rel="noopener" data-pad>
-        <span class="lp-ring"><span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="lp-h">H</span></span>
+        <span class="lp-ring"><span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></span>
         <b>LinkedIn</b><small>Sean Kearney</small>
       </a>
     </div>
   </section>
 </main>
 
-<footer>© 2026 Sean Kearney</footer>
+<footer>© <span id="year">2026</span> Sean Kearney</footer>
+<noscript><p style="padding:0 20px 24px">Projects, photos and albums need JavaScript. The links above work without it.</p></noscript>
 
 
 <dialog class="pmodal" id="pmodal" aria-labelledby="pmTitle">
@@ -562,549 +605,138 @@
   </div>
   <form method="dialog"><button class="pm-close" aria-label="Close">Close</button></form>
 </dialog>
-<dialog class="lightbox" id="lightbox">
-  <img alt="">
-  <form method="dialog"><button>Close</button></form>
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <div class="lb-stage"><img alt=""></div>
+  <div class="lb-bar" aria-live="polite"><span class="lb-cap"></span><span class="lb-n"></span></div>
+  <button class="lb-prev" type="button" aria-label="Previous photo"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="lb-next" type="button" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <form method="dialog"><button class="lb-close">Close</button></form>
 </dialog>
 <script>
-
 /* ======================================================================
-   PHOTOS — put your pictures in a "photos" folder next to this file and
-   list them here. "cam" is the camera readout shown in the viewfinder when it
-   is over that photo (any short labels work). The first one is the wide banner across the top, so a wide
-   or panoramic shot works best there. "alt" is a short description for
-   screen readers and search engines, e.g. "Festival crowd at Electric Island".
-   Missing files are replaced by generated placeholder landscapes.
+   PHOTOS: the five drone photos. The first is the wide banner across the top.
+   "src" is the photo itself. "light" lists smaller copies for faster loading;
+   when you swap in a new photo, delete that photo's "light" part.
+   "alt" is a short description for screen readers and search engines.
    ====================================================================== */
 const PHOTOS = [
-  { cam: ["ISO 100", "1/1000", "f/2.8", "EV 0"], src: "photos/01.jpg", alt: "Drone view of wind turbines stretching across green hills under a sky full of clouds" },
-  { cam: ["ISO 50", "1/2000", "f/1.7", "EV 0"], src: "photos/02.jpg", alt: "A drone pilot in a hard hat and safety vest flying a large drone beside a wind turbine" },
-  { cam: ["ISO 400", "1/250", "f/4.0", "EV -0.3"], src: "photos/03.jpg", alt: "A distant wind turbine reflected in a car's side mirror on a dusty forest road" },
-  { cam: ["ISO 250", "1/800", "f/8.0", "EV +0.7"], src: "photos/04.jpg", alt: "Wind turbines over a golden prairie field under a clear blue sky" },
-  { cam: ["IR", "Ironbow", "-20 to 150°C"], src: "photos/05.jpg", alt: "Thermal drone map of a building's roof laid over a satellite view, warm spots glowing orange" },
+  { src: "photos/01.jpg", light: "photos/01-1200.webp 1200w, photos/01-2048.webp 2048w", alt: "Drone view of wind turbines stretching across green hills under a sky full of clouds" },
+  { src: "photos/02.jpg", light: "photos/02-792.webp 792w", alt: "A drone pilot in a hard hat and safety vest flying a large drone beside a wind turbine" },
+  { src: "photos/03.jpg", light: "photos/03-733.webp 733w", alt: "A distant wind turbine reflected in a car's side mirror on a dusty forest road" },
+  { src: "photos/04.jpg", light: "photos/04-733.webp 733w", alt: "Wind turbines over a golden prairie field under a clear blue sky" },
+  { src: "photos/05.jpg", light: "photos/05-792.webp 792w", alt: "Thermal drone map of a building's roof laid over a satellite view, warm spots glowing orange" },
 ];
 
-/* Placeholder landscapes, only used until real photos are added. */
-function placeholder(i) {
-  const W = 1200, H = 800, c = document.createElement('canvas');
-  c.width = W; c.height = H; const g = c.getContext('2d');
-  let s = (i + 1) * 9973;
-  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const skies = [
-    ['#1d2b4f', '#e9765b', '#f6c27a'], ['#6aa6d8', '#bfe0f2', '#f4f1e6'],
-    ['#0f1024', '#3b2a6b', '#d9558f'], ['#8fb3c9', '#d7e3ea', '#f2efe8'],
-    ['#22313f', '#4d6e8a', '#a9c3d4'], ['#2a1b3d', '#a34a6e', '#ffb36b'],
-  ];
-  const lands = [['#2d3a4a', '#1c2633'], ['#3e5a4a', '#24352b'], ['#4a3a5a', '#211833'], ['#5b6f7d', '#33434f']];
-  const sky = skies[i % skies.length], land = lands[i % lands.length];
-  const grd = g.createLinearGradient(0, 0, 0, H);
-  grd.addColorStop(0, sky[0]); grd.addColorStop(0.6, sky[1]); grd.addColorStop(1, sky[2]);
-  g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  g.fillStyle = 'rgba(255,240,210,.85)';
-  g.beginPath(); g.arc(W * (0.2 + r() * 0.6), H * (0.25 + r() * 0.25), 30 + r() * 40, 0, 7); g.fill();
-  for (let layer = 0; layer < 3; layer++) {
-    const base = H * (0.55 + layer * 0.14);
-    g.fillStyle = layer === 2 ? land[1] : land[0];
-    g.globalAlpha = 0.45 + layer * 0.27;
-    g.beginPath(); g.moveTo(0, H);
-    let y = base - r() * 120;
-    for (let x = 0; x <= W; x += 40) { y += (r() - 0.5) * 70; y = Math.min(Math.max(y, base - 220), base + 40); g.lineTo(x, y); }
-    g.lineTo(W, H); g.closePath(); g.fill();
-  }
-  g.globalAlpha = 1;
-  return c.toDataURL('image/jpeg', 0.85);
-}
-
-/* Resolves every photo to a usable src (the real file, or a placeholder). */
-function loadPhotos() {
-  return Promise.all(PHOTOS.map((p, i) => new Promise(res => {
-    const im = new Image();
-    im.onload = () => res({ ...p, src: p.src, w: im.naturalWidth, h: im.naturalHeight });
-    im.onerror = () => res({ ...p, src: placeholder(i), w: 1200, h: 800 });
-    im.src = p.src;
-  })));
-}
-/* ---------- hero terrain ---------- */
-(() => {
-  const canvas = document.getElementById('terrain');
-  const marker = document.getElementById('marker');
-  const ctx = canvas.getContext('2d');
-
-  function rng(seed) {
-    return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  }
-
-  function draw() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    const r = rng(43);
-    const hills = [];
-    for (let i = 0; i < 7; i++) {
-      hills.push({ x: (0.35 + r() * 0.75) * w, y: (-0.1 + r() * 0.85) * h,
-                   s: (0.1 + r() * 0.2) * Math.max(w, h), a: 0.5 + r() * 0.8 });
-    }
-    const peak = hills.reduce((a, b) => (b.a > a.a ? b : a));
-    const f = (x, y) => {
-      let v = 0;
-      for (const p of hills) { const dx = x - p.x, dy = y - p.y; v += p.a * Math.exp(-(dx*dx + dy*dy) / (2 * p.s * p.s)); }
-      return v + 0.08 * Math.sin(x / 90 + y / 140) + 0.06 * Math.cos(y / 70 - x / 210);
-    };
-
-    const step = w < 700 ? 6 : 8;
-    const cols = Math.ceil(w / step) + 1, rows = Math.ceil(h / step) + 1;
-    const g = new Float32Array(cols * rows);
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) g[j * cols + i] = f(i * step, j * step);
-
-    const css = getComputedStyle(document.documentElement);
-    const light = css.getPropertyValue('--contour').trim();
-    const dark = css.getPropertyValue('--slate').trim();
-    const lerp = (a, b, L) => (L - a) / (b - a);
-
-    for (let k = 1; k < 26; k++) {
-      const L = k * 0.075;
-      const index = k % 5 === 0;
-      ctx.strokeStyle = index ? dark : light;
-      ctx.lineWidth = index ? 1.3 : 0.8;
-      ctx.beginPath();
-      for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
-        const a = g[j*cols+i], b = g[j*cols+i+1], c = g[(j+1)*cols+i+1], d = g[(j+1)*cols+i];
-        const x = i * step, y = j * step;
-        const pts = [];
-        if ((a < L) !== (b < L)) pts.push([x + step * lerp(a, b, L), y]);
-        if ((b < L) !== (c < L)) pts.push([x + step, y + step * lerp(b, c, L)]);
-        if ((d < L) !== (c < L)) pts.push([x + step * lerp(d, c, L), y + step]);
-        if ((a < L) !== (d < L)) pts.push([x, y + step * lerp(a, d, L)]);
-        if (pts.length >= 2) { ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); }
-        if (pts.length === 4) { ctx.moveTo(pts[2][0], pts[2][1]); ctx.lineTo(pts[3][0], pts[3][1]); }
-      }
-      ctx.stroke();
-    }
-
-    marker.style.left = Math.min(Math.max(peak.x, 24), w - 24) + 'px';
-    marker.style.top = Math.min(Math.max(peak.y, 90), h - 24) + 'px';
-    marker.classList.add('on');
-  }
-
-  draw();
-  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
-})();
-
-
-const lightbox = document.getElementById('lightbox');
-function openPhoto(p) {
-  const img = lightbox.querySelector('img'); img.src = p.src; img.alt = p.alt || '';
-  lightbox.showModal();
-}
-lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
-
-/* ---------- map under the page: contour lines that scroll with you ---------- */
-(() => {
-  const cv = document.getElementById('ground'), g = cv.getContext('2d');
-  // Smooth value noise, so the terrain never repeats down a long page.
-  const perm = new Uint8Array(512);
-  { let s = 2027; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const p = [...Array(256).keys()];
-    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
-  const fade = t => t * t * (3 - 2 * t);
-  const hash = (i, j) => perm[(perm[i & 255] + j) & 255] / 255;
-  function vnoise(x, y) {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = fade(xf), v = fade(yf);
-    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  }
-  const field = (x, y) => vnoise(x / 430, y / 430) * 0.68 + vnoise(x / 160 + 11, y / 160 + 5) * 0.32;
-
-  let w = 0, h = 0, dpr = 1, pending = false;
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
-    w = innerWidth; h = innerHeight;
-    cv.width = w * dpr; cv.height = h * dpr;
-    draw();
-  }
-  function draw() {
-    pending = false;
-    const oy = scrollY, step = 12;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const C = Math.ceil(w / step) + 1, R = Math.ceil(h / step) + 2, y0 = -(oy % step);
-    const base = Math.floor(oy / step) * step;
-    const grid = new Float32Array(C * R);
-    for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) grid[j * C + i] = field(i * step, base + j * step);
-    const css = getComputedStyle(document.documentElement);
-    const light = css.getPropertyValue('--contour').trim(), dark = css.getPropertyValue('--slate').trim();
-    const L = (a, b, l) => (l - a) / (b - a);
-    g.globalAlpha = 0.5;
-    for (let k = 1; k < 20; k++) {
-      const lv = k * 0.05, idx = k % 5 === 0;
-      g.strokeStyle = idx ? dark : light; g.lineWidth = idx ? 1.2 : 0.8;
-      g.beginPath();
-      for (let j = 0; j < R - 1; j++) for (let i = 0; i < C - 1; i++) {
-        const a = grid[j*C+i], b = grid[j*C+i+1], c = grid[(j+1)*C+i+1], d = grid[(j+1)*C+i];
-        const x = i * step, y = y0 + j * step, P = [];
-        if ((a < lv) !== (b < lv)) P.push([x + step * L(a, b, lv), y]);
-        if ((b < lv) !== (c < lv)) P.push([x + step, y + step * L(b, c, lv)]);
-        if ((d < lv) !== (c < lv)) P.push([x + step * L(d, c, lv), y + step]);
-        if ((a < lv) !== (d < lv)) P.push([x, y + step * L(a, d, lv)]);
-        if (P.length >= 2) { g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); }
-        if (P.length === 4) { g.moveTo(P[2][0], P[2][1]); g.lineTo(P[3][0], P[3][1]); }
-      }
-      g.stroke();
-    }
-  }
-  addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(draw); } }, { passive: true });
-  addEventListener('resize', size);
-  size();
-})();
-
-/* ---------- the flight: take-off, mission route down the page, landing ---------- */
-(() => {
-  const NS = 'http://www.w3.org/2000/svg';
-  const hero = document.querySelector('.hero');
-  const marker = document.getElementById('marker');
-  const layer = document.getElementById('flight'), svg = document.getElementById('route');
-  const drone = document.getElementById('drone'), shadow = document.getElementById('droneShadow');
-  const pad = document.getElementById('pad'), tel = document.getElementById('telemetry');
-  let padTarget = pad, hopT0 = -1e9;
-  document.querySelectorAll('[data-pad]').forEach(a => {
-    const ring = a.querySelector('.lp-ring');
-    const go = () => { if (padTarget !== ring) { padTarget = ring; hopT0 = performance.now(); } };
-    a.addEventListener('pointerenter', go); a.addEventListener('focus', go);
-  });
-  const $ = id => document.getElementById(id);
-  shadow.innerHTML = drone.innerHTML;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const docPoint = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; };
-  const heroTop = () => hero.getBoundingClientRect().top + scrollY;
-  const home = () => {
-    const l = parseFloat(marker.style.left), t = parseFloat(marker.style.top);
-    return isNaN(l) ? [hero.clientWidth * 0.6, heroTop() + hero.clientHeight * 0.45] : [l, heroTop() + t];
-  };
-
-  // ---- route: a smooth line through two points per section, ending on the landing pad
-  let pts = [], wps = [], startY = 0, endY = 0, narrow = false, flownPath, wpEls = [];
-  function build() {
-    const W = document.documentElement.clientWidth;
-    narrow = W < 760;
-    layer.style.height = '0px'; svg.style.height = '0px';
-    const docH = document.documentElement.scrollHeight;
-    layer.style.height = docH + 'px'; svg.style.height = docH + 'px';
-    svg.setAttribute('viewBox', `0 0 ${W} ${docH}`);
-
-    const [hx, hy] = home();
-    const A = [{ x: hx, y: hy }], P = narrow ? 64 : 110;
-    wps = [];
-    document.querySelectorAll('[data-x]').forEach(sec => {
-      const top = sec.getBoundingClientRect().top + scrollY, bot = top + sec.offsetHeight;
-      const x = narrow ? W - 24 : parseFloat(sec.dataset.x) * W;
-      const y1 = Math.max(top + P, A[A.length - 1].y + 90);
-      A.push({ x, y: y1 });
-      if (sec.dataset.name) wps.push({ name: sec.dataset.name, x, y: y1 });
-      if (bot - P > y1 + 80) A.push({ x, y: bot - P });
-    });
-    const [px, py] = docPoint(pad);
-    const last = A[A.length - 1];
-    if (py > last.y + 40) A.push({ x: px, y: py }); else { last.x = px; last.y = Math.max(py, A[A.length - 2].y + 40); }
-    wps.push({ name: 'Landing', x: px, y: A[A.length - 1].y, landing: true });
-
-    // Catmull-Rom through the anchors, then force y to keep increasing so we can look points up by height.
-    pts = [];
-    for (let i = 0; i < A.length - 1; i++) {
-      const p0 = A[i - 1] || A[i], p1 = A[i], p2 = A[i + 1], p3 = A[i + 2] || A[i + 1];
-      const n = Math.max(8, Math.ceil((p2.y - p1.y) / 14));
-      for (let k = 0; k < n; k++) {
-        const t = k / n, t2 = t * t, t3 = t2 * t;
-        const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-        pts.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
-      }
-    }
-    pts.push({ ...A[A.length - 1] });
-    for (let i = 1; i < pts.length; i++) if (pts[i].y <= pts[i - 1].y) pts[i].y = pts[i - 1].y + 0.01;
-    let len = 0; pts[0].len = 0;
-    for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); pts[i].len = len; }
-    startY = hy; endY = pts[pts.length - 1].y;
-
-    // draw it
-    svg.innerHTML = '';
-    const d = 'M' + pts.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' L');
-    const path = document.createElementNS(NS, 'path'); path.setAttribute('class', 'path'); path.setAttribute('d', d); svg.appendChild(path);
-    flownPath = document.createElementNS(NS, 'path'); flownPath.setAttribute('class', 'flown'); flownPath.setAttribute('d', d);
-    flownPath.style.strokeDasharray = `0 ${len + 10}`; svg.appendChild(flownPath);
-    wpEls = wps.map((w, i) => {
-      if (w.landing) return null;
-      const gEl = document.createElementNS(NS, 'g'); gEl.setAttribute('class', 'wp');
-      gEl.setAttribute('transform', `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)})`);
-      gEl.innerHTML = `<circle r="13"></circle><text>${i + 1}</text>` + (narrow ? '' :
-        `<text class="name" x="${w.x > W * 0.6 ? -22 : 22}" style="text-anchor:${w.x > W * 0.6 ? 'end' : 'start'}"></text>`);
-      if (!narrow) gEl.querySelector('.name').textContent = w.name;
-      svg.appendChild(gEl);
-      return gEl;
-    });
-  }
-  function at(y) {
-    if (y <= pts[0].y) return { ...pts[0], i: 0 };
-    if (y >= pts[pts.length - 1].y) return { ...pts[pts.length - 1], i: pts.length - 1 };
-    let lo = 0, hi = pts.length - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m].y < y) lo = m; else hi = m; }
-    const a = pts[lo], b = pts[hi], t = (y - a.y) / (b.y - a.y);
-    return { x: a.x + (b.x - a.x) * t, y, len: a.len + (b.len - a.len) * t, i: lo };
-  }
-
-  // ---- drone motion
-  const bez = (a, b, c, d, t) => { const u = 1 - t; return u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d; };
-  const ease = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
-  const HOVER = 0.35, CRUISE = 0.75;
-  let flight = null, heading = -12, x = 0, y = 0, alt = HOVER, sizeK = 1, started = false;
-
-  function flyIn() {
-    const W = hero.clientWidth, H = hero.clientHeight, top = heroTop(), [mx, my] = home();
-    flight = { t0: performance.now(), dur: 5200, intro: true,
-      px: [-0.12 * W, 0.42 * W, 0.98 * W, mx], py: [top + 0.70 * H, top + 0.86 * H, top + 0.70 * H, my], alt: [1, HOVER] };
-  }
-  function lap() {
-    if (flight || scrollY > 40) return;
-    const W = hero.clientWidth, H = hero.clientHeight, top = heroTop(), [mx, my] = home();
-    flight = { t0: performance.now(), dur: 4600, climb: true,
-      px: [x, W * 1.15, -W * 0.25, mx], py: [y, top + H * 0.05, top + H * 0.95, my], alt: [alt, HOVER] };
-  }
-  drone.addEventListener('click', lap);
-
-  function place() {
-    const lift = alt * 46 * sizeK, sc = (0.82 + alt * 0.3) * sizeK;
-    drone.style.transform = `translate(${x}px, ${y - lift}px) rotate(${heading}deg) scale(${sc})`;
-    shadow.style.transform = `translate(${x + lift * 0.55}px, ${y + lift * 0.25}px) rotate(${heading}deg) scale(${(0.8 + alt * 0.08) * sizeK})`;
-    shadow.style.opacity = (0.28 - alt * 0.12).toFixed(3);
-  }
-
-  let lastTel = '';
-  function telemetry(p, prog, landed) {
-    const next = wps.find(w => w.y > p.y + 4);
-    const name = landed ? 'Landed' : next ? next.name : 'Landing';
-    const altM = landed ? 0 : Math.round(alt * 120);
-    const km = (p.len * 0.0008).toFixed(1);
-    const batt = Math.round(100 - prog * 38);
-    const key = name + altM + km + batt;
-    if (key !== lastTel) {
-      lastTel = key;
-      $('tNext').textContent = name; $('tAlt').textContent = altM + ' m'; $('tDist').textContent = km + ' km';
-      $('tBatt').textContent = batt + '%'; $('tBattFill').style.width = (batt * 0.16) + 'px';
-    }
-    tel.classList.toggle('on', scrollY > hero.offsetHeight * 0.45);
-    document.querySelectorAll('.lp-ring').forEach(r => r.classList.toggle('landed', landed && r === padTarget && performance.now() - hopT0 > 650));
-    wpEls.forEach((el, i) => el && el.classList.toggle('passed', wps[i].y <= p.y + 4));
-    flownPath.style.strokeDasharray = `${p.len.toFixed(1)} ${pts[pts.length - 1].len + 10}`;
-  }
-
-  let px0 = 0, py0 = 0;
-  function frame(now) {
-    const maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const prog = Math.min(1, scrollY / maxS);
-    const yT = startY + (endY - startY) * prog;
-    const p = at(yT);
-    const landed = prog > 0.995;
-    const targetSize = narrow ? (prog > 0.01 ? 0.5 : 0.75) : (prog > 0.01 ? 0.78 : 1);
-    sizeK += (targetSize - sizeK) * (reduced ? 1 : 0.08);
-
-    if (flight && flight.intro && scrollY > 40) flight = null;   // scrolled away mid-intro: join the route
-    if (flight) {
-      const raw = Math.min(1, (now - flight.t0) / flight.dur), t = ease(raw);
-      x = bez(...flight.px, t); y = bez(...flight.py, t);
-      const [a0, a1] = flight.alt;
-      alt = flight.climb ? a0 + (a1 - a0) * t + Math.sin(raw * Math.PI) * 0.6 : a0 + (a1 - a0) * t;
-      if (raw >= 1) flight = null;
-    } else {
-      let tx, ty, talt;
-      if (prog < 0.002) {
-        const [mx, my] = home();
-        tx = mx + Math.sin(now / 1300) * 4; ty = my; talt = HOVER + Math.sin(now / 700) * 0.04;
-      } else if (landed && padTarget) {
-        // Hop over to the pad being hovered, with a little lift on the way.
-        const r = padTarget.getBoundingClientRect();
-        tx = r.left + r.width / 2 + scrollX; ty = r.top + r.height / 2 + scrollY;
-        const h = (now - hopT0) / 700;
-        talt = 0.06 + (h < 1 ? Math.sin(h * Math.PI) * 0.45 : 0);
-      } else {
-        tx = p.x; ty = p.y;
-        const fromHome = Math.min(1, (yT - startY) / 260), toPad = Math.min(1, (endY - yT) / 420);
-        talt = HOVER + (CRUISE - HOVER) * fromHome;
-        talt = 0.06 + (talt - 0.06) * toPad + Math.sin(now / 700) * 0.02 * toPad;
-      }
-      const e = reduced ? 1 : 0.16;
-      x += (tx - x) * e; y += (ty - y) * e; alt += (talt - alt) * (reduced ? 1 : 0.08);
-    }
-    // Face the way it's moving; settle to a slight angle when hovering.
-    const dx = x - px0, dy = y - py0;
-    if (dx * dx + dy * dy > 0.6) {
-      const target = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-      heading += ((((target - heading) + 540) % 360) - 180) * 0.15;
-    } else if (!flight) {
-      heading += ((((-12 - heading) + 540) % 360) - 180) * 0.03;
-    }
-    px0 = x; py0 = y;
-    place();
-    telemetry(p, prog, landed);
-    requestAnimationFrame(frame);
-  }
-
-  // Rebuild the route whenever the page's layout changes (photos loading, albums opening, resizing).
-  let rt;
-  const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 120); };
-  addEventListener('resize', rebuild);
-  new ResizeObserver(rebuild).observe(document.querySelector('main'));
-
-  function start() {
-    if (started) return; started = true;
-    build();
-    if (reduced || scrollY > 40) {
-      const p = at(startY + (endY - startY) * Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
-      [x, y] = scrollY > 40 ? [p.x, p.y] : home();
-      drone.style.opacity = 1; requestAnimationFrame(frame);
-      return;
-    }
-    flyIn(); x = flight.px[0]; y = flight.py[0];
-    drone.style.opacity = 1;
-    requestAnimationFrame(frame);
-  }
-  // Take off once the hero map has drawn in (and its marker has a position).
-  setTimeout(start, reduced ? 0 : 900);
-})();
-
-/* ---------- drone photos ---------- */
-(async () => {
-  const base = document.getElementById('base');
-  const photos = await loadPhotos();
-  // First photo: full-width banner. The next four sit in a row underneath.
-  const SPANS = [[4,2],[1,2],[1,2],[1,2],[1,2]];
-  photos.forEach((p, i) => {
-    const [c, r] = SPANS[i % SPANS.length];
-    const fig = document.createElement('figure');
-    fig.className = 'tile' + (c >= 3 ? ' wide' : '');
-    fig.style.gridColumn = 'span ' + c; fig.style.gridRow = 'span ' + r;
-    fig.tabIndex = 0; fig.setAttribute('role', 'button'); fig.setAttribute('aria-label', 'Open photo ' + (i + 1));
-    const img = new Image(); img.src = p.src; img.alt = p.alt; img.draggable = false;
-    fig.appendChild(img); base.appendChild(fig);
-    fig.addEventListener('click', () => openPhoto(p));
-    fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPhoto(p); } });
-  });
-})();
-
 /* ======================================================================
-   ALBUMS — photos load from your Behance projects (behance.net/kearn).
-   Each album's "behance" is the project number from its Behance address;
-   its photo list is in BEHANCE_PHOTOS below, in Behance order (the first
-   one is the cover). Remove an album's line to hide it.
-   ====================================================================== */
-const SHOW_PLACEHOLDERS = false;
-const BEHANCE_CDN = "https://mir-s3-cdn-cf.behance.net/project_modules/";
-const ALBUMS = [
-  { title: "FMX", date: "Sept 2024", behance: "208718869" },
-  { title: "Electric Island", date: "Aug 2024", behance: "206994447" },
-  { title: "Jackalope", date: "July 2024", behance: "203233227" },
-  { title: "Future Proof / 24mm Collective", date: "June 2024", behance: "200564109" },
-  { title: "Electric Island", date: "May 2024", behance: "198911437" },
-  { title: "DOCD", date: "April 2024", behance: "200164623" },
-  { title: "Carl Cox, Summer Fest NYC", date: "Sept 2023", behance: "194511233" },
-  { title: "Surfing & Climbing, Vancouver Island", date: "Aug 2023", behance: "202099973" },
-  { title: "DOCD", date: "July 2023", behance: "175399169" },
-  { title: "DakhaBrakha, Sunfest", date: "July 2023", behance: "175100591" },
-  { title: "CRi, Electric Island", date: "July 2023", behance: "174480479" },
-  { title: "Lights", date: "June 2023", behance: "174186311" },
-  { title: "Legacy Car Meet", date: "2023", behance: "171778739" },
-  { title: "Electric Island", date: "June 2023", behance: "171536975" },
-  { title: "Electric Island B&W", date: "June 2023", behance: "171536179" },
-  { title: "Canabliss @ CODA", date: "Feb 2023", behance: "164995567" },
-  { title: "Portraits, Toronto in January", date: "Jan 2023", behance: "164994811" },
-  { title: "London Airshow", date: "Sept 2022", behance: "152606861" },
-  { title: "Gumball 3000, Dundas Square", date: "2022", behance: "144848173" },
-  { title: "Climbing (Vol I)", date: "2021", behance: "127660121" },
-  { title: "Favorites", date: "2022", behance: "140204197" },
-  { title: "Ukraine Rally in London", date: "2022", behance: "138351105" },
-  { title: "Harina @ Covent Garden Market", date: "Feb 2022", behance: "137454193" },
-  { title: "Street Photography", date: "Jan 2022", behance: "135242797" },
-  { title: "Iceland", date: "2018", behance: "72161111" },
-  { title: "CH I: Lake Louise", date: "2017", behance: "59237541" },
-  { title: "CH II: Banff", date: "2018", behance: "61394241" },
-  { title: "CH III: BC", date: "2018", behance: "61410731" },
-  { title: "CH IV: Skoki", date: "2018", behance: "61525047" },
-];
-const BEHANCE_PHOTOS = {"59237541":["663a9659237541.5a7032f8c22c3.jpg","11723559237541.5a6d2ed9a3074.jpg","69991959237541.5a70337db9a9e.jpg","493be159237541.5a70356b2d888.jpg","cd5a3e59237541.5a6e2b4c90088.jpg","83366159237541.5a70368d79525.jpg","19a57a59237541.5a70368d79029.jpg","e9d4db59237541.5a6d2ed9a161e.jpg","02318159237541.5a6d2ed9a131f.jpg","fdca4159237541.5a6d2ed9a246c.jpg","22acbd59237541.5a6d2ed9a1d4f.jpg","3d0f3c59237541.5a6d2ed9a58a2.jpg","8cd9d859237541.5a6d2ed9a3c47.jpg","d7081359237541.5a6d2ed9a0674.jpg","e2e24259237541.5a6d2ed9a393d.jpg","230d7e59237541.5a6d2ed9a51c9.jpg","42fe1f59237541.5a6d2ed9a4714.jpg","592dea59237541.5a6d2ed9a5d78.jpg","3d818d59237541.5a6d2ed9a5584.jpg","8ff09659237541.5a6d2ed9a3573.jpg","372ee359237541.5a6d2ed9a4362.jpg","f14ba559237541.5a6d2ed9a64c7.jpg","7fd81059237541.5a6d2ed9a7162.jpg","49fe9259237541.5a6d2ed9a4e8f.jpg","1447e859237541.5a6d2ed9a0e4c.jpg","0a7ade59237541.5a6d2ed9a01b8.jpg"],"61394241":["9b1b6961394241.5a6d36d7ca1fe.png","eb487461394241.5a6d36d7c9e99.jpg","fce11461394241.5a6d36d7cb3de.jpg","9a36d261394241.5a6d36d7cc584.jpg","7a482661394241.5a6d36d7ccc2a.jpg","33b2a261394241.5a70befb433bb.jpg","f8201661394241.5a6d36d7c8e08.jpg","1ace5661394241.5a6d36d7ca844.jpg","555fcd61394241.5a6d36d7cd2b1.jpg","87100a61394241.5a6d36d7c8547.jpg","3281d161394241.5a6d36d7c97ec.jpg","b3838861394241.5a6d36d7cbbab.jpg","e9cfef61394241.5a70c0645b5c0.jpg","b2414761394241.5a70bfaee7a9f.jpg","87f50e61394241.5a6d36d7cc19a.jpg","d9dc3661394241.5a6d36d7c924c.jpg"],"61410731":["f4220361410731.5a6e07418fdf3.jpg","8d625261410731.5a6f56a8c4eb3.jpg","b0056f61410731.5a6f56a8c9fcf.jpg","5a0e1061410731.5a6f56a8c853c.jpg","da601a61410731.5a70c46f5a7c0.jpg","bc9f4561410731.5a70c46f5ab24.jpg","74d6f761410731.5a6f56a8c95be.jpg","b9c6e561410731.5a6f56a8c8bce.jpg","0c95eb61410731.5a6f56a8c6a36.jpg","43cfa061410731.5a70c354dca89.jpg","62373a61410731.5a70c2a02807c.jpg","6a53d661410731.5a6f56a8c6d9b.jpg","5a198461410731.5a6f56a8c993e.jpg","77d11c61410731.5a6f56a8c73f1.jpg","d02f4161410731.5a6f56a8c64eb.jpg","6f36f361410731.5a6f56a8c526d.jpg","eacd4361410731.5a6f56a8c602f.jpg"],"61525047":["d7e4ba61525047.5a715c99dcd53.png","f016d761525047.5a715c99de181.jpg","3d635e61525047.5a715c99da017.jpg","6418e261525047.5a715c99dbd7b.jpg","b49c4e61525047.5a715c99d9c32.jpg","7d346161525047.5a715c98be87e.jpg","b6401561525047.5a715c98be212.jpg","08788861525047.5a715c99dc783.jpg","f57a7e61525047.5a715c99dc283.jpg","6b80f661525047.5a715c99dada3.jpg","2f755861525047.5a715c99db808.jpg","38de2561525047.5a715c99dd53c.jpg","50b6a261525047.5a715c99da4e6.jpg","0fd26861525047.5a715c99dca88.jpg","b8fd0461525047.5a715c99dd915.jpg","d0952b61525047.5a715c99ddd59.jpg","e3e33c61525047.5a715c99dd135.jpg","229d8f61525047.5a715c99db2e8.jpg","2c990f61525047.5a715c99da8aa.jpg"],"72161111":["2718fe72161111.5bde13950b527.jpg","e9b30572161111.5bde139505a42.jpg","ad133d72161111.5bde13950bffc.jpg","320f2772161111.5bde139507476.jpg","c83b0772161111.5bde1395065f6.jpg","fffb1072161111.5bde13950a372.jpg","316b3b72161111.5bde139506b29.jpg","cf54fa72161111.5bde139508170.jpg","43dd8272161111.5bde139503e56.jpg","13ce2072161111.5bde139504dfe.jpg","b42db172161111.5bde139508b65.jpg","5c2ba672161111.5bde139506022.jpg","7063d472161111.5bde1395086b8.jpg","60ea9372161111.5bde139505270.jpg","7f783c72161111.5bde1395047c2.jpg","0eaa0b72161111.5bde1395038cd.jpg","e2fa2c72161111.5bde1395042d0.jpg","310bb172161111.5bde139509e98.jpg","67ee9b72161111.5bde13950aced.jpg","bcf0fc72161111.5bde139506fec.jpg","836aff72161111.5bde139507cce.jpg","052f5572161111.5bde1395099e0.jpg","83709272161111.5bde13950916b.jpg","4ed25972161111.5bde13950bb50.jpg","6bb13c72161111.5bde13950d5e9.jpg","3761c272161111.5bde13951050a.jpg","70689872161111.5bde13950da9d.jpg","34800572161111.5bde13950edcc.jpg","43c27572161111.5bde13950cfc9.jpg","37008072161111.5bde13950f410.jpg","41735072161111.5bde13950e55e.jpg","b4429472161111.5bde13950f8b5.jpg","e4105872161111.5bde13950c62b.jpg","01c91a72161111.5bde13950df2b.jpg","d0b14972161111.5bde13950fef5.jpg"],"127660121":["c7804e127660121.630255e7df461.jpg","de5371127660121.630255e7dfe49.jpg","cfad59127660121.630255e7de7d7.jpg","4f283d127660121.625ae5451cc80.jpg","e54dcc127660121.625ae5451c3a1.jpg","37af61127660121.625ae5451d425.jpg","947028127660121.6283ea654cbd5.jpg","1d1658127660121.6283ea654c440.jpg","3d8aec127660121.6283ea654bb00.jpg","a2d6a5127660121.6283ea65e30f9.jpg","b5be71127660121.6283ea65e297b.jpg","edfc28127660121.6283ea65e23b6.jpg"],"135242797":["f4c47d135242797.61e4beb569217.jpg","818446135242797.61e4beb569a13.jpg","15109d135242797.61e4beb56ac24.jpg"],"137454193":["5365cd137454193.620bb310265a3.jpg","8b0778137454193.620bb310273b3.jpg","507241137454193.620bb31026e41.jpg","4c47d0137454193.620bb31027c44.jpg","8ca845137454193.620bb31025cde.jpg"],"138351105":["65c942138351105.621c08f881ea0.jpg","8c1bbd138351105.621c08f882ca9.jpg","147a6e138351105.621c08f108bd9.jpg","5c0dce138351105.621c08f108292.jpg","6dd28c138351105.621c08f88342b.jpg","5ccdb8138351105.621c08f8826f4.jpg","de2a58138351105.621c08f19bc05.jpg","848da1138351105.621c08f19b23d.jpg","408566138351105.621c0cbb48e28.jpg","f669cb138351105.621c0cbb494cd.jpg","657eae138351105.621c08f8003df.jpg","4a217c138351105.621c08f7f399f.jpg"],"140204197":["e56b2a140204197.6273eaf3ebb7b.jpg","7945e0140204197.623d0f5b235e7.jpg","dd273e140204197.623d0f5b243f7.jpg","aa64ee140204197.623d0f5b24e77.jpg","ea189e140204197.623d0f5b23d5d.jpg","126a98140204197.6273eaf3ec5e0.jpg"],"144848173":["b411ea144848173.6294169a158a9.jpg","242ab9144848173.62941a6f1f475.jpg","20e95d144848173.62941a6e9e810.jpg","68bdbf144848173.62941a6e9e12b.jpg","e2d3be144848173.6294169949313.jpg","ee6153144848173.6294169949d1c.jpg","97e03b144848173.6294169a161af.jpg","eeca1a144848173.6294169a14fa3.jpg","8b608c144848173.62941a6f1e9a1.jpg"],"152606861":["239fb8152606861.63210dc4979e1.jpg","e67917152606861.63210dc49813a.jpg","555c10152606861.63210dc49726a.jpg","446e8a152606861.63210dc4ed341.jpg","4630c3152606861.63210dc557535.jpg","5b9d76152606861.63210dc556f68.jpg","9cc02e152606861.63210dc7a9b10.jpg","cd1f15152606861.63210dc7a8e90.jpg","32e3cd152606861.63210dc7a88c0.jpg","0deb2b152606861.63210dc7a82af.jpg","c2b7b1152606861.63210dc7aa11b.jpg","d16bf6152606861.63210dc7aa727.jpg","85ebd4152606861.63210dc5b25a7.jpg","18271b152606861.63210dc5b3071.jpg","711acc152606861.63210dc5b2b2c.jpg","0fdbe4152606861.63210dc7ab283.jpg","0f1530152606861.63210dc62760a.jpg","1f825d152606861.63210dc626633.jpg","53fa8b152606861.63210dc625e47.jpg","3ebd59152606861.63210dc626e0e.jpg","c12dc1152606861.63210dc7aacb1.jpg","0e9e73152606861.63210dc7a64b3.jpg","422028152606861.63210dc67d010.jpg","7c12f7152606861.63210dc67d587.jpg","d1cfc8152606861.63210dc7a7bcb.jpg","81d8d5152606861.63210dc6d477e.jpg","e3bdb1152606861.63210dc6d3fb6.jpg","53c722152606861.63210dc6d4f0e.jpg","dfdb19152606861.63210dc6d566e.jpg","d5ea8d152606861.63210dc6d37e4.jpg","9ba53e152606861.63210dc6d5e26.jpg","c06509152606861.63210dc7a7056.jpg","864e03152606861.63210dc7a9478.jpg","9648aa152606861.63210dc747109.jpg","8040b3152606861.63210dc74681d.jpg","282d1b152606861.63210dc7a6b00.jpg","ca3056152606861.63210dc7a7606.jpg"],"164994811":["bff287164994811.63ffd68a36420.jpg","9a93a9164994811.63ffd68a351ec.jpg","706298164994811.63ffd68b32ef9.jpg","6b3a03164994811.63ffd68b31a95.jpg","fccc81164994811.63ffd68b37179.jpg","732948164994811.63ffd68b35bde.jpg","9b1a28164994811.63ffd68b34765.jpg","ca4e3a164994811.63ffd71ee1e8e.jpg"],"164995567":["30295f164995567.6407613e8c0f6.jpg","38a342164995567.6407613e838ec.jpg","0fb412164995567.6407613e7fb03.jpg","c25e0d164995567.6407613e814c2.jpg","349d39164995567.6407613e8d5cf.jpg","c71a2f164995567.6407613e7cb54.jpg","2a57af164995567.6407613e8aa18.jpg","003898164995567.6407613e86a41.jpg","4f6ba8164995567.6407613b7727c.jpg","e65ffe164995567.6407613b78409.jpg","bfeb0a164995567.6407613e85139.jpg","3ddd3b164995567.6407613cbb05a.jpg","8f3c7c164995567.6407613cb9fc2.jpg","bd9b0c164995567.6407613e7b690.jpg"],"171536179":["6b5eca171536179.64701e88e834b.jpg","f5141f171536179.64701e88e93c1.jpg","5dea84171536179.64701e89cc01f.jpg","fd9cb8171536179.64701e89cd082.jpg","e6c25f171536179.64701e8b1f6b4.jpg","f9cb66171536179.64701e8b20d0e.jpg"],"171536975":["c19ea9171536975.6470243c515c5.jpg","fa6454171536975.647024395b5cf.jpg","e1fd5c171536975.647024395888e.jpg","4aa0a8171536975.647024395a08a.jpg","b8d844171536975.6470243c50203.jpg","eae8dd171536975.64702890e9f1d.jpg","8d8b92171536975.6470243c4dfcf.jpg","d1fba2171536975.6470243c4f09e.jpg"],"171778739":["bc385f171778739.647553a07b679.jpg","a6c527171778739.6474baed8f33c.jpg","61db66171778739.64756b3db1296.jpg","69d020171778739.6474baead11a3.jpg","8fcfd3171778739.6474baead244e.jpg","d5d448171778739.64756b3db049a.jpg","3bfc80171778739.64756b3dae705.jpg","b70429171778739.64756b3daf4b8.jpg"],"174186311":["44125f174186311.649d75094327e.jpg","7521be174186311.649d75093f2eb.jpg","371fa3174186311.649d75093db19.jpg","79aadb174186311.649d750942375.jpg","ba306d174186311.649d75093cc30.jpg","19f27c174186311.649d7509410f9.jpg","7bbf21174186311.649d75093bf5d.jpg","5bc722174186311.649d750940081.jpg","c96306174186311.649d75093e6d3.jpg"],"174480479":["b48590174480479.64a35fb077f92.jpg","820e46174480479.64a35fb081096.jpg","2d6428174480479.64a35fb07d598.jpg","7ddfe3174480479.64a35fb07f476.jpg","30232d174480479.64a35fb07648f.jpg","d2ad85174480479.64a35fb085fc6.jpg","98afde174480479.64a35faf65592.jpg","f1b6ff174480479.64a35faf6496e.jpg","d9a305174480479.64a35faf6393d.jpg","b551d0174480479.64a35faf66184.jpg","76d517174480479.64a35fb084726.jpg","08b3fd174480479.64a35fb07bbf7.jpg","3697c8174480479.64a35fb079e57.jpg","521f47174480479.64a35fb082ba8.jpg"],"175100591":["8ff9ce175100591.64add5659240f.jpg","aadc28175100591.64add565932b6.jpg","12fcb4175100591.64add565940c5.jpg","9f1511175100591.64add5659609d.jpg","30ce0d175100591.64add5659513f.jpg","ef8414175100591.64add5659726e.jpg","d3e948175100591.64add564ac9da.jpg","f707f6175100591.64add564ad68d.jpg"],"175399169":["66d445175399169.64b2e3bf29b37.jpg","992d31175399169.64b2e3bf2aaf0.jpg","393afd175399169.64b2e3bf29051.jpg"],"194511233":["c24863194511233.65fd122b8ba58.jpg","6d7482194511233.65fd122b89e18.jpg","a33898194511233.65fd122b8aadf.jpg","c4d49c194511233.65fd1232a39cf.jpg","717713194511233.65fd1374dcb89.jpg","e3c094194511233.65fd1374de1fd.jpg","e6ee23194511233.65fd1232a4683.jpg","45abe8194511233.65fd1232a5339.jpg","e7566e194511233.65fd1232a2cb1.jpg","8e6280194511233.65fd122dda02c.jpg","15874a194511233.65fd122dd81ac.jpg","38aa4d194511233.65fd12306d7f3.jpg"],"198911437":["776319198911437.6657b22f2ac67.jpg","323b8d198911437.6657b22f2b228.jpg","7400c2198911437.6657b2309db8a.jpg","2cf882198911437.6657b2309bdd5.jpg","ad7bf4198911437.6657b2309cdea.jpg","8a5f54198911437.6657b2309d49f.jpg","d7b152198911437.6657b2309c62c.jpg","585536198911437.6657b2309e250.jpg","181ca2198911437.6657b2309b6ad.jpg","a95d25198911437.6657b2342e9b2.jpg","208443198911437.6657b2342f3bf.jpg","4ce582198911437.6657b23429ad8.jpg","62d7c1198911437.6657b2342c873.jpg","62cc07198911437.6657b2342db8b.jpg","615af1198911437.6657b2342b3f6.jpg","f4ff66198911437.6657b23428ce3.jpg","3a0f62198911437.6657b2342d6dc.jpg","0767d8198911437.6657b2342e4f8.jpg","3146ef198911437.6657b234302de.jpg","58147b198911437.6657b2342cd40.jpg","242224198911437.6657b2342b91a.jpg","159607198911437.6657b2342e020.jpg","e6c878198911437.6657b23429fa5.jpg","237575198911437.6657b2342af2e.jpg","861895198911437.6657b23430a81.jpg","97771e198911437.6657b23429579.jpg","98fd92198911437.6657b2342a77c.jpg","453692198911437.6657b2342d20d.jpg","b49d30198911437.6657b2342fb4b.jpg","1430a3198911437.6657b2342c0d6.jpg","0ca882198911437.6657b25d59975.jpg"],"200164623":["542bb8200164623.665e09ab3d444.jpg","9bc60c200164623.665e09aa43b30.jpg","d6be22200164623.665e09aa42f7e.jpg","1afff9200164623.665e09aa426dc.jpg","89c7bc200164623.665e09ab3c811.jpg","6d8401200164623.665e0e7223224.jpg","da1c9f200164623.665e0e72220c5.jpg","8b894c200164623.665e0e7222a59.jpg","d55941200164623.665e09ab3cf8b.jpg","0d2413200164623.6664eb82c24a1.jpg","63f1b1200164623.665e0e7338a7e.jpg","5dcaf5200164623.665e0e7339188.jpg","6640f5200164623.665e0e74c89a1.jpg","3b2e12200164623.665e0e74c9a43.jpg","84d292200164623.665e0e74c9582.jpg","6bcc31200164623.665e0e74c827f.jpg","a960ed200164623.665e0e74c742e.jpg","398eef200164623.665e0e74ca132.jpg","cc7057200164623.665e0e74ca865.jpg","3b970e200164623.665e0e74cb6b9.jpg","d5b980200164623.665e0e74caf94.jpg","07c092200164623.665e0e74c90df.jpg","d060a3200164623.665e0e74c7b57.jpg","c706bb200164623.665e0e74cbb7a.jpg"],"200564109":["5c4779200564109.66647b0022953.jpg","95943c200564109.66647afe92a64.jpg","684a33200564109.66647afe919ca.jpg","afdb3f200564109.66647afe92243.jpg","e913f2200564109.66647b0023ba1.jpg","626529200564109.66647b00236a3.jpg","5ba27e200564109.66647aff5c862.jpg","8fe5fb200564109.66647aff5d257.jpg","b0dd4f200564109.66647b002319e.jpg"],"202099973":["6e313a202099973.66800fe76072b.jpg","895273202099973.66800fe761c4f.jpg","9a827d202099973.66800fe760c04.jpg","fa3490202099973.66800fe76149c.jpg","00fd79202099973.66800fe761013.jpg","e0705c202099973.66800fe760252.jpg","3bbd9f202099973.66800fe95ee69.jpg","810c6e202099973.66800fe961fb2.jpg","e965b5202099973.66800fe96277f.jpg","03a309202099973.66800fe95da1e.jpg","7bc439202099973.66800fe962ea9.jpg","f56f45202099973.66800fe95f569.jpg","5d95fe202099973.66800fe96386c.jpg","49f7d8202099973.66800fe960e47.jpg","85fa8e202099973.66800fe95fc66.jpg","2f7b00202099973.66800fe95d44a.jpg","017a46202099973.66800fe96043d.jpg","b11c49202099973.66800fe961872.jpg","21f92d202099973.66800fe95e408.jpg","b20b50202099973.66800feb4460f.jpg","627983202099973.66800feb452fe.jpg","45c265202099973.66800feb44d57.jpg","390747202099973.66800fec624fc.jpg","7b8496202099973.66800fec60e8e.jpg","8b9aa3202099973.66800fec6179d.jpg","47e4ec202099973.66800fec61ddf.jpg","b746d4202099973.66800fec62d2f.jpg","c30db3202099973.66800fec6336c.jpg","c8a7d7202099973.66800fec63c15.jpg"],"203233227":["b2966c203233227.6693ea8ceedb9.jpg","86bd6f203233227.6693ea8cef5f8.jpg","9e7261203233227.6693ea8cf35fc.jpg","c3d21f203233227.6693ea8cf401e.jpg","f4a261203233227.6693ea8cf1d01.jpg","19e809203233227.6693ea8cf151f.jpg","30d0d1203233227.6693ea8d01fab.jpg","81d6c1203233227.6693ea8d02bf9.jpg","b4ffa5203233227.6693ea8cf2a2e.jpg","9a8ee8203233227.6693ea8cefe87.jpg","9f5089203233227.6693ea8d0087e.jpg","d2ee48203233227.6693ea8d011a2.jpg","a86035203233227.6693ea8d025ba.jpg","d13baf203233227.6693ea8d01a70.jpg"],"206994447":["c41ecf206994447.66d624c334064.jpg","10fc36206994447.66d624c335428.jpg","b93819206994447.66d624c334eb4.jpg","0258bf206994447.66d624c334638.jpg","c0edab206994447.66d624c547ba7.jpg","62144d206994447.66d624c548f57.jpg","9413e3206994447.66d624c548631.jpg","4cf71d206994447.66d624c54664f.jpg","432597206994447.66d624c5499a6.jpg","75bd85206994447.66d624c545d45.jpg","d5f58c206994447.66d624c54711e.jpg","4d1b03206994447.66d624c73eabd.jpg","7d630d206994447.66d624c73f2fa.jpg","c2d92c206994447.66d624c73fbe6.jpg","cb41a1206994447.66d624c987140.jpg","9d6b39206994447.66d624c98472c.jpg","66956d206994447.66d624c98839f.jpg","f5320f206994447.66d624c9855cd.jpg","834773206994447.66d624c988caa.jpg","34c6ea206994447.66d624c9833ba.jpg","046425206994447.66d624c983dc3.jpg","e95881206994447.66d624c982b98.jpg","fcc995206994447.66d624c981c18.jpg","dbbac7206994447.66d624c987a76.jpg","482411206994447.66d624c98234b.jpg","531e5d206994447.66d624c98164d.jpg","c18f8e206994447.66d6292ed4398.jpg","19e58d206994447.66d6292ed3a20.jpg","5cca0f206994447.66d624cd03990.jpg","b87740206994447.66d624cd042ed.jpg","957e6f206994447.66d624cd02c71.jpg","e3717d206994447.66d624cd02385.jpg","075523206994447.66d624cd032d8.jpg","c322e5206994447.66d62930628ce.jpg","99d5a3206994447.66d6293063173.jpg","548d72206994447.66d629306195a.jpg","089ab1206994447.66d62930622fe.jpg","ea0e11206994447.66d62939a971d.jpg","dfd1c4206994447.66d62933060ff.jpg","4d6ba3206994447.66d6293305867.jpg","1433b7206994447.66d629360c400.jpg","ebb9aa206994447.66d629360b5a4.jpg","4f1f6b206994447.66d629360ad5b.jpg","49314a206994447.66d629360a3d2.jpg","b94a12206994447.66d629360bb30.jpg","f614c7206994447.66d6293609d2b.jpg","5a6c0c206994447.66d629360d0c9.jpg","b366c9206994447.66d629360ca40.jpg"],"208718869":["90e44c208718869.66f3666b70d1b.jpg","e70219208718869.66f36669d3cac.jpg","2805c3208718869.66f36669d58be.jpg","a2645a208718869.66f36669d4a42.jpg","4b6fb0208718869.66f36669d45ca.jpg","ed5cf9208718869.66f36669d525b.jpg","15700d208718869.66f36669d374f.jpg","ba4c71208718869.66f36669d4154.jpg","d72503208718869.66f36669d195e.jpg","5d8e93208718869.66f36669d2f30.jpg","b9d6b2208718869.66f36669d1f01.jpg","4f610c208718869.66f36669d26da.jpg"]};
-
-/* ======================================================================
-   PROJECTS — one card each; clicking a card opens its details.
-   Screenshots: put images in a "projects" folder next to this file and
-   list them in "shots" (first one is used on the card). Until a project
-   has screenshots, it shows a drawn stand-in.
+   PROJECTS: one card each; clicking a card opens its details.
+   Screenshots: put the images in a "projects" folder next to this file, then
+   list them, e.g. shots: ["neath-fit.jpg", "neath-fit-2.jpg"]. The first one
+   goes on the card. Until then the card shows a drawing.
    state: "live" (finished), "" (in progress) or "plan" (not started).
    ====================================================================== */
 const PROJECTS = [
   { slug: "drone-gear-inventory", kind: "Inventory system", title: "Drone gear inventory",
     status: "In use, updated regularly", state: "live",
-    shots: ["drone-gear-inventory.jpg"],
+    shots: [],
     text: "Every drone, battery and spare part we fly with, tracked by kit in InvenTree and kept up to date as gear goes out and comes back.",
     more: ["An inventory system for a fleet of drone gear, built on InvenTree, an open-source inventory tool. Each field kit is its own location, so you can see at a glance what's in it, who has it and what shape everything is in.",
            "I set up the structure, brought in the existing records and keep it current as kits go out to jobs and come back. Next up: printed QR labels, so a whole kit can be checked out with one scan."] },
   { slug: "neaths-battleground", kind: "Game for Mac, Linux and PC", title: "Neath's Battleground",
     status: "In development", state: "",
-    shots: ["neaths-battleground.jpg"],
+    shots: [],
     text: "A PUBG-style multiplayer shooter. Drop into the first map, Patong, and fight it out, with tough bots you can switch on or off.",
     more: ["A first-person battle royale built for up to 100 players online. The first map, Patong, is playable, along with the core mechanics, and bots can be switched on when there aren't enough people. They're meant to be hard.",
            "Right now I'm pushing the graphics from basic to something closer to the gritty, atmospheric look of military shooters like ARMA and PUBG."] },
   { slug: "neath-fit", kind: "Android app", title: "Neath Fit",
     status: "In development", state: "",
-    shots: ["neath-fit.jpg"],
+    shots: [],
     text: "Daily workouts with gym and no-equipment modes, a streak widget on the home screen and levels that get harder as you go.",
     more: ["A workout app built around one rule: train every day. Five full sessions a week plus two short rest-day sessions, and any workout keeps the streak alive.",
            "It switches between gym and no-equipment modes, logs weights, and raises the targets the day after you hit all your reps. A levelling system starts with a fitness test, and the home-screen widget shows your level as a star that evolves as you climb."] },
   { slug: "pubg-pager", kind: "Web app", title: "PUBG Pager",
     status: "Completed", state: "live",
-    shots: ["pubg-pager.jpg"],
+    shots: [],
     text: "Ping a friend to see if they're free to play. Set it up around your own games and schedule.",
     more: ["Instead of texting \u201cyou on?\u201d and waiting around, send a ping and find out whether your friend is free to jump in.",
            "It's customizable, so it works for whatever you play: set it up with your own games and the times you usually play."] },
   { slug: "thai-daily", kind: "Android app", title: "Thai Daily",
     status: "Built", state: "live",
-    shots: ["thai-daily.jpg"],
+    shots: [],
     text: "Beginner Thai a few minutes a day: the alphabet, everyday words and simple sentences.",
     more: ["The Thai version of Nihongo Daily, made for the basics: learning the Thai letters, everyday vocabulary and simple beginner sentences.",
            "A few minutes of practice a day, enough to get by while travelling."] },
   { slug: "sky-lite", kind: "Android app", title: "Sky Lite",
     status: "v1.0 on GitHub", state: "live", link: "https://github.com/Neathx",
-    shots: ["sky-lite.jpg"],
+    shots: [],
     text: "A replacement app for my BlissLights star projector: power, light patterns, a sleep timer and a quick-settings tile.",
     more: ["The official BlissLights app stopped being supported and got buggy, so I built my own. It turns the projector on and off, cycles through light patterns and stays in sync with the projector's real state.",
            "Extras: a quick-settings tile and widget, a sleep timer, and a short linger after you leave the app so the connection doesn't drop mid-tap. Not affiliated with BlissLights."] },
   { slug: "neath-fx", kind: "Android widget", title: "Neath FX",
     status: "Built", state: "live",
-    shots: ["neath-fx.jpg"],
+    shots: [],
     text: "A home-screen currency converter, baht to dollars by default. Rates are saved, so it works offline while travelling.",
     more: ["A native Android home-screen widget for quick currency maths while travelling. It shows a reference table at a glance, and tapping it opens a calculator for typing in any amount.",
            "Rates are fetched live and cached, so it keeps working offline. Thai baht to Canadian dollars by default, but any currency pair can be swapped in."] },
   { slug: "neath-sketch", kind: "Android app", title: "Neath Sketch",
     status: "In development", state: "",
-    shots: ["neath-sketch.jpg"],
+    shots: [],
     text: "An S Pen drawing app for learning to draw anime characters by tracing references, with colour and shading.",
     more: ["I'd never really drawn before, so I built a sketchbook that helps: load a reference, trace over it with the S Pen, then colour and shade it.",
            "It's made for a Galaxy S25 Ultra and saves drawings in the app. Inspired by the Vision illustrator books."] },
   { slug: "nihongo-daily", kind: "Android app", title: "Nihongo Daily",
     status: "In development", state: "",
-    shots: ["nihongo-daily.jpg"],
+    shots: [],
     text: "Flashcards, quizzes and listen-and-repeat phrases, for learning Japanese a few minutes a day.",
     more: ["A deliberately simple Japanese app: learn hiragana with flashcards, a multiple-choice quiz and typing the romaji, then practise everyday phrases by listening and repeating.",
            "Kept small on purpose, so a daily session takes a few minutes, not an hour."] },
   { slug: "flight-display", kind: "Hardware", title: "Flight-tracker display",
     status: "Planned", state: "plan",
-    shots: ["flight-display.jpg"],
+    shots: [],
     text: "An LED screen that shows the planes flying past my window, paired with an Android app.",
-    more: ["A plane goes past my window about once a minute, so the plan is an LED matrix screen that shows which flight it is as it passes.",
+    more: ["Planes go past my window all day, so the plan is an LED matrix screen that shows which flight it is as it passes.",
            "An Android app will connect to the screen and pick which stretch of sky to watch."] },
 ];
+
+
+/* ======================================================================
+   ALBUMS: photos load from your Behance projects (behance.net/kearn).
+   "behance" is the project number from its Behance address; its photo list is
+   in BEHANCE_PHOTOS below. "tag" puts it under a filter button (use commas for
+   more than one). Remove an album's line to hide it.
+   ====================================================================== */
+const BEHANCE_CDN = "https://mir-s3-cdn-cf.behance.net/project_modules/";
+const ALBUMS = [
+  { title: "FMX", date: "Sept 2024", behance: "208718869", tag: "Action and cars" },
+  { title: "Electric Island", date: "Aug 2024", behance: "206994447", tag: "Music" },
+  { title: "Jackalope", date: "July 2024", behance: "203233227", tag: "Action and cars" },
+  { title: "Future Proof / 24mm Collective", date: "June 2024", behance: "200564109", tag: "People and street" },
+  { title: "Electric Island", date: "May 2024", behance: "198911437", tag: "Music" },
+  { title: "DOCD", date: "April 2024", behance: "200164623", tag: "Music" },
+  { title: "Carl Cox, Summer Fest NYC", date: "Sept 2023", behance: "194511233", tag: "Music" },
+  { title: "Surfing & Climbing, Vancouver Island", date: "Aug 2023", behance: "202099973", tag: "Action and cars, Travel" },
+  { title: "DOCD", date: "July 2023", behance: "175399169", tag: "Music" },
+  { title: "DakhaBrakha, Sunfest", date: "July 2023", behance: "175100591", tag: "Music" },
+  { title: "CRi, Electric Island", date: "July 2023", behance: "174480479", tag: "Music" },
+  { title: "Lights", date: "June 2023", behance: "174186311", tag: "Music" },
+  { title: "Legacy Car Meet", date: "2023", behance: "171778739", tag: "Action and cars" },
+  { title: "Electric Island", date: "June 2023", behance: "171536975", tag: "Music" },
+  { title: "Electric Island B&W", date: "June 2023", behance: "171536179", tag: "Music" },
+  { title: "Canabliss @ CODA", date: "Feb 2023", behance: "164995567", tag: "Music" },
+  { title: "Portraits, Toronto in January", date: "Jan 2023", behance: "164994811", tag: "People and street" },
+  { title: "London Airshow", date: "Sept 2022", behance: "152606861", tag: "Action and cars" },
+  { title: "Gumball 3000, Dundas Square", date: "2022", behance: "144848173", tag: "Action and cars" },
+  { title: "Climbing (Vol I)", date: "2021", behance: "127660121", tag: "Action and cars" },
+  { title: "Favorites", date: "2022", behance: "140204197" },
+  { title: "Ukraine Rally in London", date: "2022", behance: "138351105", tag: "People and street" },
+  { title: "Harina @ Covent Garden Market", date: "Feb 2022", behance: "137454193", tag: "Music" },
+  { title: "Street Photography", date: "Jan 2022", behance: "135242797", tag: "People and street" },
+  { title: "Iceland", date: "2018", behance: "72161111", tag: "Travel" },
+  { title: "CH I: Lake Louise", date: "2017", behance: "59237541", tag: "Travel" },
+  { title: "CH II: Banff", date: "2018", behance: "61394241", tag: "Travel" },
+  { title: "CH III: BC", date: "2018", behance: "61410731", tag: "Travel" },
+  { title: "CH IV: Skoki", date: "2018", behance: "61525047", tag: "Travel" },
+];
+const BEHANCE_PHOTOS = {"59237541":["663a9659237541.5a7032f8c22c3.jpg","11723559237541.5a6d2ed9a3074.jpg","69991959237541.5a70337db9a9e.jpg","493be159237541.5a70356b2d888.jpg","cd5a3e59237541.5a6e2b4c90088.jpg","83366159237541.5a70368d79525.jpg","19a57a59237541.5a70368d79029.jpg","e9d4db59237541.5a6d2ed9a161e.jpg","02318159237541.5a6d2ed9a131f.jpg","fdca4159237541.5a6d2ed9a246c.jpg","22acbd59237541.5a6d2ed9a1d4f.jpg","3d0f3c59237541.5a6d2ed9a58a2.jpg","8cd9d859237541.5a6d2ed9a3c47.jpg","d7081359237541.5a6d2ed9a0674.jpg","e2e24259237541.5a6d2ed9a393d.jpg","230d7e59237541.5a6d2ed9a51c9.jpg","42fe1f59237541.5a6d2ed9a4714.jpg","592dea59237541.5a6d2ed9a5d78.jpg","3d818d59237541.5a6d2ed9a5584.jpg","8ff09659237541.5a6d2ed9a3573.jpg","372ee359237541.5a6d2ed9a4362.jpg","f14ba559237541.5a6d2ed9a64c7.jpg","7fd81059237541.5a6d2ed9a7162.jpg","49fe9259237541.5a6d2ed9a4e8f.jpg","1447e859237541.5a6d2ed9a0e4c.jpg","0a7ade59237541.5a6d2ed9a01b8.jpg"],"61394241":["9b1b6961394241.5a6d36d7ca1fe.png","eb487461394241.5a6d36d7c9e99.jpg","fce11461394241.5a6d36d7cb3de.jpg","9a36d261394241.5a6d36d7cc584.jpg","7a482661394241.5a6d36d7ccc2a.jpg","33b2a261394241.5a70befb433bb.jpg","f8201661394241.5a6d36d7c8e08.jpg","1ace5661394241.5a6d36d7ca844.jpg","555fcd61394241.5a6d36d7cd2b1.jpg","87100a61394241.5a6d36d7c8547.jpg","3281d161394241.5a6d36d7c97ec.jpg","b3838861394241.5a6d36d7cbbab.jpg","e9cfef61394241.5a70c0645b5c0.jpg","b2414761394241.5a70bfaee7a9f.jpg","87f50e61394241.5a6d36d7cc19a.jpg","d9dc3661394241.5a6d36d7c924c.jpg"],"61410731":["f4220361410731.5a6e07418fdf3.jpg","8d625261410731.5a6f56a8c4eb3.jpg","b0056f61410731.5a6f56a8c9fcf.jpg","5a0e1061410731.5a6f56a8c853c.jpg","da601a61410731.5a70c46f5a7c0.jpg","bc9f4561410731.5a70c46f5ab24.jpg","74d6f761410731.5a6f56a8c95be.jpg","b9c6e561410731.5a6f56a8c8bce.jpg","0c95eb61410731.5a6f56a8c6a36.jpg","43cfa061410731.5a70c354dca89.jpg","62373a61410731.5a70c2a02807c.jpg","6a53d661410731.5a6f56a8c6d9b.jpg","5a198461410731.5a6f56a8c993e.jpg","77d11c61410731.5a6f56a8c73f1.jpg","d02f4161410731.5a6f56a8c64eb.jpg","6f36f361410731.5a6f56a8c526d.jpg","eacd4361410731.5a6f56a8c602f.jpg"],"61525047":["d7e4ba61525047.5a715c99dcd53.png","f016d761525047.5a715c99de181.jpg","3d635e61525047.5a715c99da017.jpg","6418e261525047.5a715c99dbd7b.jpg","b49c4e61525047.5a715c99d9c32.jpg","7d346161525047.5a715c98be87e.jpg","b6401561525047.5a715c98be212.jpg","08788861525047.5a715c99dc783.jpg","f57a7e61525047.5a715c99dc283.jpg","6b80f661525047.5a715c99dada3.jpg","2f755861525047.5a715c99db808.jpg","38de2561525047.5a715c99dd53c.jpg","50b6a261525047.5a715c99da4e6.jpg","0fd26861525047.5a715c99dca88.jpg","b8fd0461525047.5a715c99dd915.jpg","d0952b61525047.5a715c99ddd59.jpg","e3e33c61525047.5a715c99dd135.jpg","229d8f61525047.5a715c99db2e8.jpg","2c990f61525047.5a715c99da8aa.jpg"],"72161111":["2718fe72161111.5bde13950b527.jpg","e9b30572161111.5bde139505a42.jpg","ad133d72161111.5bde13950bffc.jpg","320f2772161111.5bde139507476.jpg","c83b0772161111.5bde1395065f6.jpg","fffb1072161111.5bde13950a372.jpg","316b3b72161111.5bde139506b29.jpg","cf54fa72161111.5bde139508170.jpg","43dd8272161111.5bde139503e56.jpg","13ce2072161111.5bde139504dfe.jpg","b42db172161111.5bde139508b65.jpg","5c2ba672161111.5bde139506022.jpg","7063d472161111.5bde1395086b8.jpg","60ea9372161111.5bde139505270.jpg","7f783c72161111.5bde1395047c2.jpg","0eaa0b72161111.5bde1395038cd.jpg","e2fa2c72161111.5bde1395042d0.jpg","310bb172161111.5bde139509e98.jpg","67ee9b72161111.5bde13950aced.jpg","bcf0fc72161111.5bde139506fec.jpg","836aff72161111.5bde139507cce.jpg","052f5572161111.5bde1395099e0.jpg","83709272161111.5bde13950916b.jpg","4ed25972161111.5bde13950bb50.jpg","6bb13c72161111.5bde13950d5e9.jpg","3761c272161111.5bde13951050a.jpg","70689872161111.5bde13950da9d.jpg","34800572161111.5bde13950edcc.jpg","43c27572161111.5bde13950cfc9.jpg","37008072161111.5bde13950f410.jpg","41735072161111.5bde13950e55e.jpg","b4429472161111.5bde13950f8b5.jpg","e4105872161111.5bde13950c62b.jpg","01c91a72161111.5bde13950df2b.jpg","d0b14972161111.5bde13950fef5.jpg"],"127660121":["c7804e127660121.630255e7df461.jpg","de5371127660121.630255e7dfe49.jpg","cfad59127660121.630255e7de7d7.jpg","4f283d127660121.625ae5451cc80.jpg","e54dcc127660121.625ae5451c3a1.jpg","37af61127660121.625ae5451d425.jpg","947028127660121.6283ea654cbd5.jpg","1d1658127660121.6283ea654c440.jpg","3d8aec127660121.6283ea654bb00.jpg","a2d6a5127660121.6283ea65e30f9.jpg","b5be71127660121.6283ea65e297b.jpg","edfc28127660121.6283ea65e23b6.jpg"],"135242797":["f4c47d135242797.61e4beb569217.jpg","818446135242797.61e4beb569a13.jpg","15109d135242797.61e4beb56ac24.jpg"],"137454193":["5365cd137454193.620bb310265a3.jpg","8b0778137454193.620bb310273b3.jpg","507241137454193.620bb31026e41.jpg","4c47d0137454193.620bb31027c44.jpg","8ca845137454193.620bb31025cde.jpg"],"138351105":["65c942138351105.621c08f881ea0.jpg","8c1bbd138351105.621c08f882ca9.jpg","147a6e138351105.621c08f108bd9.jpg","5c0dce138351105.621c08f108292.jpg","6dd28c138351105.621c08f88342b.jpg","5ccdb8138351105.621c08f8826f4.jpg","de2a58138351105.621c08f19bc05.jpg","848da1138351105.621c08f19b23d.jpg","408566138351105.621c0cbb48e28.jpg","f669cb138351105.621c0cbb494cd.jpg","657eae138351105.621c08f8003df.jpg","4a217c138351105.621c08f7f399f.jpg"],"140204197":["e56b2a140204197.6273eaf3ebb7b.jpg","7945e0140204197.623d0f5b235e7.jpg","dd273e140204197.623d0f5b243f7.jpg","aa64ee140204197.623d0f5b24e77.jpg","ea189e140204197.623d0f5b23d5d.jpg","126a98140204197.6273eaf3ec5e0.jpg"],"144848173":["b411ea144848173.6294169a158a9.jpg","242ab9144848173.62941a6f1f475.jpg","20e95d144848173.62941a6e9e810.jpg","68bdbf144848173.62941a6e9e12b.jpg","e2d3be144848173.6294169949313.jpg","ee6153144848173.6294169949d1c.jpg","97e03b144848173.6294169a161af.jpg","eeca1a144848173.6294169a14fa3.jpg","8b608c144848173.62941a6f1e9a1.jpg"],"152606861":["239fb8152606861.63210dc4979e1.jpg","e67917152606861.63210dc49813a.jpg","555c10152606861.63210dc49726a.jpg","446e8a152606861.63210dc4ed341.jpg","4630c3152606861.63210dc557535.jpg","5b9d76152606861.63210dc556f68.jpg","9cc02e152606861.63210dc7a9b10.jpg","cd1f15152606861.63210dc7a8e90.jpg","32e3cd152606861.63210dc7a88c0.jpg","0deb2b152606861.63210dc7a82af.jpg","c2b7b1152606861.63210dc7aa11b.jpg","d16bf6152606861.63210dc7aa727.jpg","85ebd4152606861.63210dc5b25a7.jpg","18271b152606861.63210dc5b3071.jpg","711acc152606861.63210dc5b2b2c.jpg","0fdbe4152606861.63210dc7ab283.jpg","0f1530152606861.63210dc62760a.jpg","1f825d152606861.63210dc626633.jpg","53fa8b152606861.63210dc625e47.jpg","3ebd59152606861.63210dc626e0e.jpg","c12dc1152606861.63210dc7aacb1.jpg","0e9e73152606861.63210dc7a64b3.jpg","422028152606861.63210dc67d010.jpg","7c12f7152606861.63210dc67d587.jpg","d1cfc8152606861.63210dc7a7bcb.jpg","81d8d5152606861.63210dc6d477e.jpg","e3bdb1152606861.63210dc6d3fb6.jpg","53c722152606861.63210dc6d4f0e.jpg","dfdb19152606861.63210dc6d566e.jpg","d5ea8d152606861.63210dc6d37e4.jpg","9ba53e152606861.63210dc6d5e26.jpg","c06509152606861.63210dc7a7056.jpg","864e03152606861.63210dc7a9478.jpg","9648aa152606861.63210dc747109.jpg","8040b3152606861.63210dc74681d.jpg","282d1b152606861.63210dc7a6b00.jpg","ca3056152606861.63210dc7a7606.jpg"],"164994811":["bff287164994811.63ffd68a36420.jpg","9a93a9164994811.63ffd68a351ec.jpg","706298164994811.63ffd68b32ef9.jpg","6b3a03164994811.63ffd68b31a95.jpg","fccc81164994811.63ffd68b37179.jpg","732948164994811.63ffd68b35bde.jpg","9b1a28164994811.63ffd68b34765.jpg","ca4e3a164994811.63ffd71ee1e8e.jpg"],"164995567":["30295f164995567.6407613e8c0f6.jpg","38a342164995567.6407613e838ec.jpg","0fb412164995567.6407613e7fb03.jpg","c25e0d164995567.6407613e814c2.jpg","349d39164995567.6407613e8d5cf.jpg","c71a2f164995567.6407613e7cb54.jpg","2a57af164995567.6407613e8aa18.jpg","003898164995567.6407613e86a41.jpg","4f6ba8164995567.6407613b7727c.jpg","e65ffe164995567.6407613b78409.jpg","bfeb0a164995567.6407613e85139.jpg","3ddd3b164995567.6407613cbb05a.jpg","8f3c7c164995567.6407613cb9fc2.jpg","bd9b0c164995567.6407613e7b690.jpg"],"171536179":["6b5eca171536179.64701e88e834b.jpg","f5141f171536179.64701e88e93c1.jpg","5dea84171536179.64701e89cc01f.jpg","fd9cb8171536179.64701e89cd082.jpg","e6c25f171536179.64701e8b1f6b4.jpg","f9cb66171536179.64701e8b20d0e.jpg"],"171536975":["c19ea9171536975.6470243c515c5.jpg","fa6454171536975.647024395b5cf.jpg","e1fd5c171536975.647024395888e.jpg","4aa0a8171536975.647024395a08a.jpg","b8d844171536975.6470243c50203.jpg","eae8dd171536975.64702890e9f1d.jpg","8d8b92171536975.6470243c4dfcf.jpg","d1fba2171536975.6470243c4f09e.jpg"],"171778739":["bc385f171778739.647553a07b679.jpg","a6c527171778739.6474baed8f33c.jpg","61db66171778739.64756b3db1296.jpg","69d020171778739.6474baead11a3.jpg","8fcfd3171778739.6474baead244e.jpg","d5d448171778739.64756b3db049a.jpg","3bfc80171778739.64756b3dae705.jpg","b70429171778739.64756b3daf4b8.jpg"],"174186311":["44125f174186311.649d75094327e.jpg","7521be174186311.649d75093f2eb.jpg","371fa3174186311.649d75093db19.jpg","79aadb174186311.649d750942375.jpg","ba306d174186311.649d75093cc30.jpg","19f27c174186311.649d7509410f9.jpg","7bbf21174186311.649d75093bf5d.jpg","5bc722174186311.649d750940081.jpg","c96306174186311.649d75093e6d3.jpg"],"174480479":["b48590174480479.64a35fb077f92.jpg","820e46174480479.64a35fb081096.jpg","2d6428174480479.64a35fb07d598.jpg","7ddfe3174480479.64a35fb07f476.jpg","30232d174480479.64a35fb07648f.jpg","d2ad85174480479.64a35fb085fc6.jpg","98afde174480479.64a35faf65592.jpg","f1b6ff174480479.64a35faf6496e.jpg","d9a305174480479.64a35faf6393d.jpg","b551d0174480479.64a35faf66184.jpg","76d517174480479.64a35fb084726.jpg","08b3fd174480479.64a35fb07bbf7.jpg","3697c8174480479.64a35fb079e57.jpg","521f47174480479.64a35fb082ba8.jpg"],"175100591":["8ff9ce175100591.64add5659240f.jpg","aadc28175100591.64add565932b6.jpg","12fcb4175100591.64add565940c5.jpg","9f1511175100591.64add5659609d.jpg","30ce0d175100591.64add5659513f.jpg","ef8414175100591.64add5659726e.jpg","d3e948175100591.64add564ac9da.jpg","f707f6175100591.64add564ad68d.jpg"],"175399169":["66d445175399169.64b2e3bf29b37.jpg","992d31175399169.64b2e3bf2aaf0.jpg","393afd175399169.64b2e3bf29051.jpg"],"194511233":["c24863194511233.65fd122b8ba58.jpg","6d7482194511233.65fd122b89e18.jpg","a33898194511233.65fd122b8aadf.jpg","c4d49c194511233.65fd1232a39cf.jpg","717713194511233.65fd1374dcb89.jpg","e3c094194511233.65fd1374de1fd.jpg","e6ee23194511233.65fd1232a4683.jpg","45abe8194511233.65fd1232a5339.jpg","e7566e194511233.65fd1232a2cb1.jpg","8e6280194511233.65fd122dda02c.jpg","15874a194511233.65fd122dd81ac.jpg","38aa4d194511233.65fd12306d7f3.jpg"],"198911437":["776319198911437.6657b22f2ac67.jpg","323b8d198911437.6657b22f2b228.jpg","7400c2198911437.6657b2309db8a.jpg","2cf882198911437.6657b2309bdd5.jpg","ad7bf4198911437.6657b2309cdea.jpg","8a5f54198911437.6657b2309d49f.jpg","d7b152198911437.6657b2309c62c.jpg","585536198911437.6657b2309e250.jpg","181ca2198911437.6657b2309b6ad.jpg","a95d25198911437.6657b2342e9b2.jpg","208443198911437.6657b2342f3bf.jpg","4ce582198911437.6657b23429ad8.jpg","62d7c1198911437.6657b2342c873.jpg","62cc07198911437.6657b2342db8b.jpg","615af1198911437.6657b2342b3f6.jpg","f4ff66198911437.6657b23428ce3.jpg","3a0f62198911437.6657b2342d6dc.jpg","0767d8198911437.6657b2342e4f8.jpg","3146ef198911437.6657b234302de.jpg","58147b198911437.6657b2342cd40.jpg","242224198911437.6657b2342b91a.jpg","159607198911437.6657b2342e020.jpg","e6c878198911437.6657b23429fa5.jpg","237575198911437.6657b2342af2e.jpg","861895198911437.6657b23430a81.jpg","97771e198911437.6657b23429579.jpg","98fd92198911437.6657b2342a77c.jpg","453692198911437.6657b2342d20d.jpg","b49d30198911437.6657b2342fb4b.jpg","1430a3198911437.6657b2342c0d6.jpg","0ca882198911437.6657b25d59975.jpg"],"200164623":["542bb8200164623.665e09ab3d444.jpg","9bc60c200164623.665e09aa43b30.jpg","d6be22200164623.665e09aa42f7e.jpg","1afff9200164623.665e09aa426dc.jpg","89c7bc200164623.665e09ab3c811.jpg","6d8401200164623.665e0e7223224.jpg","da1c9f200164623.665e0e72220c5.jpg","8b894c200164623.665e0e7222a59.jpg","d55941200164623.665e09ab3cf8b.jpg","0d2413200164623.6664eb82c24a1.jpg","63f1b1200164623.665e0e7338a7e.jpg","5dcaf5200164623.665e0e7339188.jpg","6640f5200164623.665e0e74c89a1.jpg","3b2e12200164623.665e0e74c9a43.jpg","84d292200164623.665e0e74c9582.jpg","6bcc31200164623.665e0e74c827f.jpg","a960ed200164623.665e0e74c742e.jpg","398eef200164623.665e0e74ca132.jpg","cc7057200164623.665e0e74ca865.jpg","3b970e200164623.665e0e74cb6b9.jpg","d5b980200164623.665e0e74caf94.jpg","07c092200164623.665e0e74c90df.jpg","d060a3200164623.665e0e74c7b57.jpg","c706bb200164623.665e0e74cbb7a.jpg"],"200564109":["5c4779200564109.66647b0022953.jpg","95943c200564109.66647afe92a64.jpg","684a33200564109.66647afe919ca.jpg","afdb3f200564109.66647afe92243.jpg","e913f2200564109.66647b0023ba1.jpg","626529200564109.66647b00236a3.jpg","5ba27e200564109.66647aff5c862.jpg","8fe5fb200564109.66647aff5d257.jpg","b0dd4f200564109.66647b002319e.jpg"],"202099973":["6e313a202099973.66800fe76072b.jpg","895273202099973.66800fe761c4f.jpg","9a827d202099973.66800fe760c04.jpg","fa3490202099973.66800fe76149c.jpg","00fd79202099973.66800fe761013.jpg","e0705c202099973.66800fe760252.jpg","3bbd9f202099973.66800fe95ee69.jpg","810c6e202099973.66800fe961fb2.jpg","e965b5202099973.66800fe96277f.jpg","03a309202099973.66800fe95da1e.jpg","7bc439202099973.66800fe962ea9.jpg","f56f45202099973.66800fe95f569.jpg","5d95fe202099973.66800fe96386c.jpg","49f7d8202099973.66800fe960e47.jpg","85fa8e202099973.66800fe95fc66.jpg","2f7b00202099973.66800fe95d44a.jpg","017a46202099973.66800fe96043d.jpg","b11c49202099973.66800fe961872.jpg","21f92d202099973.66800fe95e408.jpg","b20b50202099973.66800feb4460f.jpg","627983202099973.66800feb452fe.jpg","45c265202099973.66800feb44d57.jpg","390747202099973.66800fec624fc.jpg","7b8496202099973.66800fec60e8e.jpg","8b9aa3202099973.66800fec6179d.jpg","47e4ec202099973.66800fec61ddf.jpg","b746d4202099973.66800fec62d2f.jpg","c30db3202099973.66800fec6336c.jpg","c8a7d7202099973.66800fec63c15.jpg"],"203233227":["b2966c203233227.6693ea8ceedb9.jpg","86bd6f203233227.6693ea8cef5f8.jpg","9e7261203233227.6693ea8cf35fc.jpg","c3d21f203233227.6693ea8cf401e.jpg","f4a261203233227.6693ea8cf1d01.jpg","19e809203233227.6693ea8cf151f.jpg","30d0d1203233227.6693ea8d01fab.jpg","81d6c1203233227.6693ea8d02bf9.jpg","b4ffa5203233227.6693ea8cf2a2e.jpg","9a8ee8203233227.6693ea8cefe87.jpg","9f5089203233227.6693ea8d0087e.jpg","d2ee48203233227.6693ea8d011a2.jpg","a86035203233227.6693ea8d025ba.jpg","d13baf203233227.6693ea8d01a70.jpg"],"206994447":["c41ecf206994447.66d624c334064.jpg","10fc36206994447.66d624c335428.jpg","b93819206994447.66d624c334eb4.jpg","0258bf206994447.66d624c334638.jpg","c0edab206994447.66d624c547ba7.jpg","62144d206994447.66d624c548f57.jpg","9413e3206994447.66d624c548631.jpg","4cf71d206994447.66d624c54664f.jpg","432597206994447.66d624c5499a6.jpg","75bd85206994447.66d624c545d45.jpg","d5f58c206994447.66d624c54711e.jpg","4d1b03206994447.66d624c73eabd.jpg","7d630d206994447.66d624c73f2fa.jpg","c2d92c206994447.66d624c73fbe6.jpg","cb41a1206994447.66d624c987140.jpg","9d6b39206994447.66d624c98472c.jpg","66956d206994447.66d624c98839f.jpg","f5320f206994447.66d624c9855cd.jpg","834773206994447.66d624c988caa.jpg","34c6ea206994447.66d624c9833ba.jpg","046425206994447.66d624c983dc3.jpg","e95881206994447.66d624c982b98.jpg","fcc995206994447.66d624c981c18.jpg","dbbac7206994447.66d624c987a76.jpg","482411206994447.66d624c98234b.jpg","531e5d206994447.66d624c98164d.jpg","c18f8e206994447.66d6292ed4398.jpg","19e58d206994447.66d6292ed3a20.jpg","5cca0f206994447.66d624cd03990.jpg","b87740206994447.66d624cd042ed.jpg","957e6f206994447.66d624cd02c71.jpg","e3717d206994447.66d624cd02385.jpg","075523206994447.66d624cd032d8.jpg","c322e5206994447.66d62930628ce.jpg","99d5a3206994447.66d6293063173.jpg","548d72206994447.66d629306195a.jpg","089ab1206994447.66d62930622fe.jpg","ea0e11206994447.66d62939a971d.jpg","dfd1c4206994447.66d62933060ff.jpg","4d6ba3206994447.66d6293305867.jpg","1433b7206994447.66d629360c400.jpg","ebb9aa206994447.66d629360b5a4.jpg","4f1f6b206994447.66d629360ad5b.jpg","49314a206994447.66d629360a3d2.jpg","b94a12206994447.66d629360bb30.jpg","f614c7206994447.66d6293609d2b.jpg","5a6c0c206994447.66d629360d0c9.jpg","b366c9206994447.66d629360ca40.jpg"],"208718869":["90e44c208718869.66f3666b70d1b.jpg","e70219208718869.66f36669d3cac.jpg","2805c3208718869.66f36669d58be.jpg","a2645a208718869.66f36669d4a42.jpg","4b6fb0208718869.66f36669d45ca.jpg","ed5cf9208718869.66f36669d525b.jpg","15700d208718869.66f36669d374f.jpg","ba4c71208718869.66f36669d4154.jpg","d72503208718869.66f36669d195e.jpg","5d8e93208718869.66f36669d2f30.jpg","b9d6b2208718869.66f36669d1f01.jpg","4f610c208718869.66f36669d26da.jpg"]};
 
 /* Drawn stand-ins, in the site's palette, until real screenshots are added. */
 const ART = {
@@ -1170,200 +802,581 @@ ART["thai-daily"] = `<rect width="400" height="300" fill="#E9EFF3"/>
     <text x="200" y="172" text-anchor="middle" font-size="104" fill="#1C2633" font-family="'Thonburi', 'Noto Sans Thai', sans-serif">ก</text>
     <text x="200" y="228" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="18" fill="#F0BE2C">gor gai</text>`;
 
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+const isNight = () => root.dataset.theme === 'night';
+const remember = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+/* ---------- contour lines, shared by the hero and the map under the page ---------- */
+// f(x, y) is the terrain height. Lines are drawn every `gap`, with every fifth one darker.
+function contours(g, f, w, h, step, gap, light, dark, x0 = 0, y0 = 0) {
+  const C = Math.ceil(w / step) + 1, R = Math.ceil(h / step) + 1, v = new Float32Array(C * R);
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) v[j * C + i] = f(x0 + i * step, y0 + j * step);
+  const thin = new Path2D(), bold = new Path2D(), P = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (let j = 0; j < R - 1; j++) for (let i = 0; i < C - 1; i++) {
+    const a = v[j * C + i], b = v[j * C + i + 1], c = v[(j + 1) * C + i + 1], d = v[(j + 1) * C + i], x = i * step, y = j * step;
+    const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+    for (let k = Math.ceil(lo / gap); k * gap <= hi; k++) {   // only the levels that cross this square
+      const L = k * gap; let n = 0;
+      if ((a < L) !== (b < L)) { P[n++] = x + step * (L - a) / (b - a); P[n++] = y; }
+      if ((b < L) !== (c < L)) { P[n++] = x + step; P[n++] = y + step * (L - b) / (c - b); }
+      if ((d < L) !== (c < L)) { P[n++] = x + step * (L - d) / (c - d); P[n++] = y + step; }
+      if ((a < L) !== (d < L)) { P[n++] = x; P[n++] = y + step * (L - a) / (d - a); }
+      const path = k % 5 === 0 ? bold : thin;
+      for (let q = 0; q + 3 < n; q += 4) { path.moveTo(P[q], P[q + 1]); path.lineTo(P[q + 2], P[q + 3]); }
+    }
+  }
+  g.lineWidth = 0.8; g.strokeStyle = light; g.stroke(thin);
+  g.lineWidth = 1.25; g.strokeStyle = dark; g.stroke(bold);
+}
+const cssVar = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+/* ---------- hero terrain ---------- */
+const drawHero = (() => {
+  const canvas = document.getElementById('terrain'), marker = document.getElementById('marker'), ctx = canvas.getContext('2d');
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function draw() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = rng(43), hills = [];
+    for (let i = 0; i < 7; i++) hills.push({ x: (0.35 + r() * 0.75) * w, y: (-0.1 + r() * 0.85) * h, s: (0.1 + r() * 0.2) * Math.max(w, h), a: 0.5 + r() * 0.8 });
+    const peak = hills.reduce((a, b) => (b.a > a.a ? b : a));
+    contours(ctx, (x, y) => {
+      let v = 0.08 * Math.sin(x / 90 + y / 140) + 0.06 * Math.cos(y / 70 - x / 210);
+      for (const p of hills) { const dx = x - p.x, dy = y - p.y; v += p.a * Math.exp(-(dx * dx + dy * dy) / (2 * p.s * p.s)); }
+      return v;
+    }, w, h, w < 700 ? 6 : 8, 0.075, cssVar('--contour'), cssVar('--index'));
+    marker.style.left = Math.min(Math.max(peak.x, 24), w - 24) + 'px';
+    marker.style.top = Math.min(Math.max(peak.y, 90), h - 24) + 'px';
+    marker.classList.add('on');
+  }
+  draw();
+  // Phones fire "resize" whenever the address bar hides, so only redraw when the hero really changed size.
+  let t, size = canvas.clientWidth + 'x' + canvas.clientHeight;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const s = canvas.clientWidth + 'x' + canvas.clientHeight; if (s !== size) { size = s; draw(); } }, 150); });
+  return draw;
+})();
+
+/* ---------- map under the page ----------
+   Drawn once in tiles that scroll with the page, instead of being redrawn on every scroll frame. */
+const field = (() => {
+  const perm = new Uint8Array(512);
+  { let s = 2027; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, p = [...Array(256).keys()];
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+  const hash = (i, j) => perm[(perm[i & 255] + j) & 255] / 255, fade = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), u = fade(x - xi), v = fade(y - yi);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  return (x, y) => noise(x / 430, y / 430) * 0.68 + noise(x / 160 + 11, y / 160 + 5) * 0.32;
+})();
+const redrawGround = (() => {
+  const layer = document.getElementById('ground'), T = 480, tiles = new Map();
+  let w = 0, queued = false;
+  function paint(i) {
+    let c = tiles.get(i);
+    if (!c) { c = document.createElement('canvas'); c.style.top = i * T + 'px'; c.style.height = T + 'px'; layer.appendChild(c); tiles.set(i, c); }
+    const dpr = Math.min(devicePixelRatio || 1, 2), g = c.getContext('2d');
+    c.width = w * dpr; c.height = T * dpr; g.scale(dpr, dpr); g.globalAlpha = 0.5;
+    contours(g, field, w, T, 12, 0.05, cssVar('--contour'), cssVar('--index'), 0, i * T);
+  }
+  function fill() {
+    queued = false;
+    const top = scrollY, H = innerHeight, first = Math.max(0, Math.floor((top - H) / T)), last = Math.min(Math.floor((layer.clientHeight - 1) / T), Math.floor((top + 2 * H) / T));
+    for (const [i, c] of tiles) if (i < first - 3 || i > last + 3) { c.remove(); tiles.delete(i); }
+    // What's on screen comes first; the rest is filled in one tile per frame.
+    let more = false, spare = 1;
+    for (let i = first; i <= last; i++) if (!tiles.has(i)) {
+      const visible = (i + 1) * T > top && i * T < top + H;
+      if (visible) paint(i); else if (spare-- > 0) paint(i); else more = true;
+    }
+    if (more) queue();
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(fill); } };
+  function reset() { w = layer.clientWidth; tiles.forEach(c => c.remove()); tiles.clear(); fill(); }
+  addEventListener('scroll', queue, { passive: true });
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => layer.clientWidth !== w ? reset() : queue(), 120); });
+  new ResizeObserver(queue).observe(layer);
+  reset();
+  return reset;
+})();
+
+/* ---------- day and night ---------- */
+(() => {
+  const btn = document.getElementById('theme'), meta = document.querySelector('meta[name="theme-color"]');
+  const label = () => { btn.setAttribute('aria-pressed', isNight()); meta.content = isNight() ? '#0F1722' : '#E9EFF3'; };
+  label();
+  btn.addEventListener('click', () => {
+    const swap = () => { root.dataset.theme = isNight() ? 'day' : 'night'; remember('theme', root.dataset.theme); label(); drawHero(); redrawGround(); };
+    if (!document.startViewTransition || reduced) return swap();
+    // The new sky spreads out from the button.
+    const b = btn.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(swap).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  });
+})();
+
+/* ---------- top bar ---------- */
+(() => {
+  const bar = document.querySelector('.bar'), links = [...bar.querySelectorAll('nav a')], secs = links.map(a => document.querySelector(a.hash));
+  let last = scrollY, acc = 0;
+  const update = () => {
+    const y = scrollY, d = y - last; last = y;
+    acc = Math.sign(d) === Math.sign(acc) ? acc + d : d;
+    bar.classList.toggle('solid', y > innerHeight * 0.5);
+    if (y < 120 || acc < -24) bar.classList.remove('away'); else if (acc > 24) bar.classList.add('away');
+  };
+  addEventListener('scroll', update, { passive: true }); update();
+  const seen = new Set();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+    const cur = secs.filter(s => seen.has(s)).pop();
+    links.forEach((a, i) => secs[i] === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(s => io.observe(s));
+})();
+
+/* ---------- photo viewer: arrows, swipe and keyboard ---------- */
+const viewer = (() => {
+  const dlg = document.getElementById('lightbox'), stage = dlg.querySelector('.lb-stage'), img = stage.querySelector('img');
+  const cap = dlg.querySelector('.lb-cap'), num = dlg.querySelector('.lb-n');
+  let list = [], i = 0;
+  function show(n, dir = 0) {
+    i = (n + list.length) % list.length; const p = list[i];
+    img.alt = p.alt || ''; cap.textContent = p.cap || ''; num.textContent = list.length > 1 ? `${i + 1} of ${list.length}` : '';
+    img.src = p.src;
+    // Show the quick version now, and swap in the full-size one when it's ready.
+    if (p.full && p.full !== p.src) { const big = new Image(); big.onload = () => { if (list[i] === p && dlg.open) img.src = p.full; }; big.src = p.full; }
+    [1, -1].forEach(k => { const q = list[(i + k + list.length) % list.length]; if (q !== p) new Image().src = q.src; });
+    if (dir && !reduced) img.animate([{ opacity: 0, transform: `translateX(${dir * 50}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  const go = d => { if (list.length > 1) show(i + d, d); };
+  dlg.querySelector('.lb-prev').addEventListener('click', () => go(-1));
+  dlg.querySelector('.lb-next').addEventListener('click', () => go(1));
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+  dlg.addEventListener('close', () => { root.style.overflow = ''; img.removeAttribute('src'); });
+  // Swipe on touch, or click beside the photo to close.
+  let x0 = null, y0 = 0, moved = 0;
+  stage.addEventListener('pointerdown', e => { if (e.isPrimary) { x0 = e.clientX; y0 = e.clientY; moved = 0; } else x0 = null; });
+  stage.addEventListener('pointermove', e => {
+    if (x0 === null || e.pointerType === 'mouse' || !e.isPrimary) return;
+    moved = e.clientX - x0; img.style.transform = list.length > 1 ? `translateX(${moved}px)` : '';
+  });
+  const end = e => { if (x0 === null) return; img.style.transform = ''; const dy = Math.abs(e.clientY - y0); if (Math.abs(moved) > 60 && Math.abs(moved) > dy) go(moved < 0 ? 1 : -1); x0 = null; };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', () => { x0 = null; img.style.transform = ''; });
+  stage.addEventListener('click', e => { if (e.target === stage && Math.abs(moved) < 8) dlg.close(); });
+  return { get open() { return dlg.open; }, start(photos, n) { list = photos; dlg.classList.toggle('single', photos.length < 2); show(n); dlg.showModal(); root.style.overflow = 'hidden'; } };
+})();
+
+/* ---------- the flight: take-off, mission route down the page, landing ---------- */
+const mission = (() => {
+  const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+  const hero = document.querySelector('.hero'), marker = $('marker'), layer = $('flight'), svg = $('route');
+  const drone = $('drone'), shadow = $('droneShadow'), glow = $('glow'), lit = $('lit'), tel = $('telemetry');
+  const rings = [...document.querySelectorAll('.lp-ring')], pad = $('pad');
+  let padTarget = pad, hopT0 = -1e9, paused = false, ready = false;
+  document.querySelectorAll('[data-pad]').forEach(a => {
+    const ring = a.querySelector('.lp-ring'), go = () => { if (padTarget !== ring) { padTarget = ring; hopT0 = performance.now(); } };
+    a.addEventListener('pointerenter', go); a.addEventListener('focus', go);
+  });
+  shadow.innerHTML = drone.innerHTML;
+
+  const docPoint = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; };
+  let heroW = 1, heroH = 1, maxS = 1, homeX = 0, homeY = 0;
+  function measure() {
+    heroW = hero.clientWidth; heroH = hero.offsetHeight; maxS = Math.max(1, root.scrollHeight - innerHeight);
+    const l = parseFloat(marker.style.left), t = parseFloat(marker.style.top);
+    [homeX, homeY] = isNaN(l) ? [heroW * 0.6, heroH * 0.45] : [l, t];
+  }
+
+  // ---- route: a smooth line through two points per section, ending on the landing pad
+  let pts = [], wps = [], startY = 0, endY = 0, narrow = false, flownPath, wpEls = [], total = 0;
+  function build() {
+    measure();
+    const W = root.clientWidth; narrow = W < 760;
+    const A = [{ x: homeX, y: homeY }], P = narrow ? 64 : 110;
+    wps = [];
+    document.querySelectorAll('[data-x]').forEach(sec => {
+      const top = sec.getBoundingClientRect().top + scrollY, bot = top + sec.offsetHeight;
+      const x = narrow ? W - 24 : parseFloat(sec.dataset.x) * W, y1 = Math.max(top + P, A[A.length - 1].y + 90);
+      A.push({ x, y: y1 });
+      if (sec.dataset.name) wps.push({ name: sec.dataset.name, x, y: y1 });
+      if (bot - P > y1 + 80) A.push({ x, y: bot - P });
+    });
+    const [px, py] = docPoint(pad), last = A[A.length - 1];
+    if (py > last.y + 40) A.push({ x: px, y: py }); else { last.x = px; last.y = Math.max(py, A[A.length - 2].y + 40); }
+    wps.push({ name: 'Landing', x: px, y: A[A.length - 1].y, landing: true });
+
+    // Catmull-Rom through the anchors, then force y to keep increasing so we can look points up by height.
+    pts = [];
+    for (let i = 0; i < A.length - 1; i++) {
+      const p0 = A[i - 1] || A[i], p1 = A[i], p2 = A[i + 1], p3 = A[i + 2] || A[i + 1], n = Math.max(8, Math.ceil((p2.y - p1.y) / 14));
+      for (let k = 0; k < n; k++) {
+        const t = k / n, t2 = t * t, t3 = t2 * t;
+        const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        pts.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
+      }
+    }
+    pts.push({ ...A[A.length - 1] });
+    for (let i = 1; i < pts.length; i++) if (pts[i].y <= pts[i - 1].y) pts[i].y = pts[i - 1].y + 0.01;
+    total = 0; pts[0].len = 0;
+    for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); pts[i].len = total; }
+    startY = homeY; endY = pts[pts.length - 1].y;
+
+    svg.innerHTML = '';
+    const d = 'M' + pts.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' L');
+    const line = cls => { const el = document.createElementNS(NS, 'path'); el.setAttribute('class', cls); el.setAttribute('d', d); svg.appendChild(el); return el; };
+    line('path'); flownPath = line('flown'); flownPath.style.strokeDasharray = `0 ${total + 10}`; lastLen = -1; passed = -1;
+    wpEls = wps.filter(w => !w.landing).map((w, i) => {
+      const g = document.createElementNS(NS, 'g'), left = w.x > W * 0.6; g.setAttribute('class', 'wp');
+      g.setAttribute('transform', `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)})`);
+      g.innerHTML = `<circle r="13"></circle><text>${i + 1}</text>` + (narrow ? '' : `<text class="name" x="${left ? -22 : 22}" style="text-anchor:${left ? 'end' : 'start'}">${w.name}</text>`);
+      svg.appendChild(g); return g;
+    });
+  }
+  function at(y) {
+    if (y <= pts[0].y) return pts[0];
+    if (y >= pts[pts.length - 1].y) return pts[pts.length - 1];
+    let lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m].y < y) lo = m; else hi = m; }
+    const a = pts[lo], b = pts[hi], t = (y - a.y) / (b.y - a.y);
+    return { x: a.x + (b.x - a.x) * t, y, len: a.len + (b.len - a.len) * t };
+  }
+
+  // ---- drone motion
+  const bez = (a, b, c, d, t) => { const u = 1 - t; return u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d; };
+  const ease = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const HOVER = 0.35, CRUISE = 0.75;
+  let flight = null, heading = -12, x = 0, y = 0, alt = HOVER, sizeK = 1;
+  function flyIn() {
+    flight = { t0: performance.now(), dur: 5200, intro: true, alt: [1, HOVER],
+      px: [-0.12 * heroW, 0.42 * heroW, 0.98 * heroW, homeX], py: [0.70 * heroH, 0.86 * heroH, 0.70 * heroH, homeY] };
+  }
+  function lap() {
+    if (flight || scrollY > 40) return;
+    flight = { t0: performance.now(), dur: 4600, climb: true, alt: [alt, HOVER],
+      px: [x, heroW * 1.15, -heroW * 0.25, homeX], py: [y, heroH * 0.05, heroH * 0.95, homeY] };
+  }
+  drone.addEventListener('click', lap);
+
+  // At night, brighten the contour lines in a pool around the drone.
+  const lg = lit.getContext('2d'); let lx = -1e4, ly = -1e4; lit.width = lit.height = 840;
+  function spotlight() {
+    const rad = heading * Math.PI / 180, cx = x + Math.sin(rad) * 90, cy = y - Math.cos(rad) * 90;
+    if (Math.hypot(cx - lx, cy - ly) < 3) return;
+    lx = cx; ly = cy; const ox = Math.floor((cx - 280) / 14) * 14, oy = Math.floor((cy - 280) / 14) * 14;
+    lg.setTransform(1.5, 0, 0, 1.5, 0, 0); lg.clearRect(0, 0, 560, 560); lg.translate(ox - (cx - 280), oy - (cy - 280));
+    contours(lg, field, 588, 588, 14, 0.05, 'rgba(246,222,150,.5)', 'rgba(246,222,150,.95)', ox, oy);
+    lit.style.transform = `translate(${cx}px, ${cy}px)`;
+  }
+  let nightSeen = null;
+  function place() {
+    const lift = alt * 46 * sizeK, sc = (0.82 + alt * 0.3) * sizeK, night = isNight();
+    drone.style.transform = `translate(${x}px, ${y - lift}px) rotate(${heading}deg) scale(${sc})`;
+    if (night !== nightSeen) { nightSeen = night; lx = -1e4; glow.style.opacity = night ? 1 : 0; if (night) shadow.style.opacity = 0; }
+    if (night) { glow.style.transform = `translate(${x}px, ${y - lift}px) rotate(${heading}deg) scale(${0.7 + 0.5 * sizeK})`; spotlight(); return; }
+    shadow.style.transform = `translate(${x + lift * 0.55}px, ${y + lift * 0.25}px) rotate(${heading}deg) scale(${(0.8 + alt * 0.08) * sizeK})`;
+    shadow.style.opacity = (0.28 - alt * 0.12).toFixed(3);
+  }
+
+  let lastTel = '', lastLen = -1, passed = -1, lastPad = null;
+  function telemetry(p, prog, landed, now) {
+    const next = wps.find(w => w.y > p.y + 4), name = landed ? 'Landed' : next ? next.name : 'Landing';
+    const altM = landed ? 0 : Math.round(alt * 120), km = (p.len * 0.0008).toFixed(1), batt = Math.round(100 - prog * 38), key = name + altM + km + batt;
+    if (key !== lastTel) {
+      lastTel = key;
+      $('tNext').textContent = name; $('tAlt').textContent = altM + ' m'; $('tDist').textContent = km + ' km';
+      $('tBatt').textContent = batt + '%'; $('tBattFill').style.width = (batt * 0.16) + 'px';
+    }
+    tel.classList.toggle('on', scrollY > heroH * 0.45);
+    const on = landed && now - hopT0 > 650 ? padTarget : null;
+    if (on !== lastPad) { lastPad = on; rings.forEach(r => r.classList.toggle('landed', r === on)); }
+    const n = wps.filter(w => !w.landing && w.y <= p.y + 4).length;
+    if (n !== passed) { passed = n; wpEls.forEach((el, i) => el.classList.toggle('passed', i < n)); }
+    if (Math.abs(p.len - lastLen) > 0.5) { lastLen = p.len; flownPath.style.strokeDasharray = `${p.len.toFixed(1)} ${total + 10}`; }
+  }
+
+  let px0 = 0, py0 = 0, t0 = 0;
+  let running = false;
+  function frame(now) {
+    if (paused) { running = false; return; }
+    // Same speed on every screen, whether it refreshes 60 or 120 times a second.
+    const dt = Math.min(0.05, (now - t0) / 1000 || 0.016), k = r => reduced ? 1 : 1 - Math.exp(-r * dt); t0 = now;
+    const prog = Math.min(1, scrollY / maxS), yT = startY + (endY - startY) * prog, p = at(yT), landed = prog > 0.995;
+    const targetSize = narrow ? (prog > 0.01 ? 0.5 : 0.75) : (prog > 0.01 ? 0.78 : 1);
+    sizeK += (targetSize - sizeK) * k(5);
+    if (flight && flight.intro && scrollY > 40) flight = null;   // scrolled away mid-intro: join the route
+    if (flight) {
+      const raw = Math.min(1, (now - flight.t0) / flight.dur), t = ease(raw), [a0, a1] = flight.alt;
+      x = bez(...flight.px, t); y = bez(...flight.py, t);
+      alt = a0 + (a1 - a0) * t + (flight.climb ? Math.sin(raw * Math.PI) * 0.6 : 0);
+      if (raw >= 1) flight = null;
+    } else {
+      let tx = p.x, ty = p.y, talt;
+      const bob = reduced ? 0 : 1;
+      if (prog < 0.002) { tx = homeX + Math.sin(now / 1300) * 4 * bob; ty = homeY; talt = HOVER + Math.sin(now / 700) * 0.04 * bob; }
+      else if (landed) {   // hop over to the pad being hovered, with a little lift on the way
+        [tx, ty] = docPoint(padTarget); const h = (now - hopT0) / 700;
+        talt = 0.06 + (h < 1 ? Math.sin(h * Math.PI) * 0.45 * bob : 0);
+      } else {
+        const fromHome = Math.min(1, (yT - startY) / 260), toPad = Math.min(1, (endY - yT) / 420);
+        talt = 0.06 + (HOVER + (CRUISE - HOVER) * fromHome - 0.06) * toPad + Math.sin(now / 700) * 0.02 * toPad * bob;
+      }
+      x += (tx - x) * k(10.5); y += (ty - y) * k(10.5); alt += (talt - alt) * k(5);
+    }
+    // Face the way it's moving; settle to a slight angle when hovering.
+    const vx = (x - px0) / dt, vy = (y - py0) / dt, turn = (to, r) => { heading += ((((to - heading) + 540) % 360) - 180) * k(r); };
+    if (vx * vx + vy * vy > 2200) turn(Math.atan2(vy, vx) * 180 / Math.PI + 90, 9.7); else if (!flight) turn(-12, 1.8);
+    px0 = x; py0 = y;
+    place(); telemetry(p, prog, landed, now);
+    requestAnimationFrame(frame);
+  }
+
+  // Rebuild the route whenever the page's layout changes (photos loading, projects opening, resizing).
+  let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 120); };
+  addEventListener('resize', rebuild); new ResizeObserver(rebuild).observe(document.querySelector('main'));
+
+  // Take off once the hero map has drawn in (and its marker has a position).
+  setTimeout(() => {
+    build();
+    if (reduced || scrollY > 40) { const p = at(startY + (endY - startY) * Math.min(1, scrollY / maxS)); [x, y] = scrollY > 40 ? [p.x, p.y] : [homeX, homeY]; }
+    else { flyIn(); x = flight.px[0]; y = flight.py[0]; }
+    drone.style.opacity = 1; t0 = performance.now(); running = true; ready = true; requestAnimationFrame(frame);
+  }, reduced ? 0 : 900);
+  return { pause() { paused = true; }, resume() { paused = false; t0 = performance.now(); if (ready && !running) { running = true; requestAnimationFrame(frame); } } };
+})();
+
+/* ---------- fly it yourself: the 3D part loads only when someone asks for it ---------- */
+(() => {
+  let loading;
+  const load = () => loading || (loading = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'fly.js?v=8'; s.onload = res; s.onerror = () => { loading = null; s.remove(); rej(); }; document.head.appendChild(s);
+  }));
+  const b = document.querySelector('.fly-btn'), label = b.querySelector('span'), text = label.textContent;
+  async function start() {
+    if (b.getAttribute('aria-busy') === 'true') return;
+    b.setAttribute('aria-busy', 'true'); label.textContent = 'Warming up';
+    try { await load(); const done = TurbineFlight.open({ night: isNight() }); mission.pause(); filmHold(true); label.textContent = text; b.removeAttribute('aria-busy'); await done; mission.resume(); filmHold(false); }
+    catch { label.textContent = 'This browser can’t run the 3D flight'; b.removeAttribute('aria-busy'); setTimeout(() => { label.textContent = text; }, 4000); }
+  }
+  b.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+  b.addEventListener('click', start);
+})();
+
+/* ---------- the film: plays by itself while it's on screen, and each job jumps to its part ---------- */
+(() => {
+  const box = document.getElementById('film'), v = document.getElementById('filmVideo'), btn = document.getElementById('filmPlay'), jobs = [...document.querySelectorAll('#filmJobs li')], PART = 8;
+  let want = !reduced && !(navigator.connection && navigator.connection.saveData), seen = false, on = -1, raf = 0;
+  const load = () => { if (v.src) return; // A small copy for phones; elsewhere the lighter AV1 file if the browser is sure it can play it.
+    v.src = innerWidth < 760 ? 'film/work-small.mp4' : v.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably' ? 'film/work-av1.mp4' : 'film/work.mp4';
+    v.addEventListener('error', () => { if (!v.src.endsWith('/work.mp4')) { const t = v.currentTime; v.src = 'film/work.mp4'; v.currentTime = t; if (want && seen) go(); } }); };
+  const go = () => { load(); v.play().catch(() => {}); };
+  function paint() {
+    const t = v.currentTime || 0, k = Math.min(jobs.length - 1, Math.floor(t / PART));
+    if (k !== on) { on = k; jobs.forEach((li, i) => { li.classList.toggle('on', i === k); li.querySelector('button').setAttribute('aria-current', i === k); if (i !== k) li.querySelector('.prg i').style.transform = ''; }); }
+    jobs[k].querySelector('.prg i').style.transform = `scaleX(${Math.min(1, (t - k * PART) / PART).toFixed(3)})`;
+    raf = v.paused ? 0 : requestAnimationFrame(paint);
+  }
+  const state = () => { const p = !v.paused; box.classList.toggle('playing', p); btn.setAttribute('aria-label', p ? 'Pause the film' : 'Play the film'); if (p && !raf) raf = requestAnimationFrame(paint); };
+  v.addEventListener('play', state); v.addEventListener('pause', state); v.addEventListener('seeked', () => { if (!raf) paint(); });
+  const toggle = () => { if (v.paused) { want = true; go(); } else { want = false; v.pause(); } };
+  btn.addEventListener('click', toggle); v.addEventListener('click', toggle);
+  jobs.forEach((li, i) => li.querySelector('button').addEventListener('click', () => {
+    load(); const jump = () => { v.currentTime = i * PART + 0.02; }; v.readyState > 0 ? jump() : v.addEventListener('loadedmetadata', jump, { once: true }); want = true; go();
+    const r = v.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  }));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && want) go(); else if (!seen && !v.paused) v.pause(); }, { threshold: 0.35 }).observe(box.querySelector('.film-frame'));
+  window.filmHold = hold => { if (hold) v.pause(); else if (seen && want) go(); };   // quiet while the 3D flight is open
+  paint();
+})();
+
+/* ---------- drone photos ---------- */
+(() => {
+  const base = document.getElementById('base');
+  const all = PHOTOS.map(p => ({ src: p.src, alt: p.alt }));
+  PHOTOS.forEach((p, i) => {
+    const b = document.createElement('button'), img = new Image();
+    b.className = 'tile' + (i % 5 === 0 ? ' wide' : ''); b.setAttribute('aria-label', 'Open photo: ' + p.alt);
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+    if (p.light) { img.sizes = i % 5 === 0 ? '100vw' : '(max-width: 760px) 50vw, 25vw'; img.srcset = p.light; }
+    img.onerror = () => { if (img.srcset) { img.removeAttribute('srcset'); } else b.remove(); };
+    img.src = p.src; b.appendChild(img); base.appendChild(b);
+    b.addEventListener('click', () => viewer.start(all, i));
+  });
+})();
+
 /* ---------- project cards and the details view ---------- */
 (() => {
   const grid = document.getElementById('pgrid'), dlg = document.getElementById('pmodal');
-  if (!grid || !dlg) return;
-  const artSvg = p => `<svg viewBox="0 0 400 300" role="img" aria-label="Illustration for ${p.title.replace(/"/g, '&quot;')}">${ART[p.slug] || ''}</svg>`;
-  // Find which listed screenshots actually exist.
-  const found = {};
-  const probe = p => Promise.all((p.shots || []).map(f => new Promise(res => {
-    const im = new Image(); im.onload = () => res(`projects/${f}`); im.onerror = () => res(null); im.src = `projects/${f}`;
-  }))).then(list => (found[p.slug] = list.filter(Boolean)));
+  const toggle = document.getElementById('ptoggle'), drawer = document.getElementById('pdrawer');
+  const artSvg = p => `<svg viewBox="0 0 400 300" aria-hidden="true">${ART[p.slug] || ''}</svg>`;
+  const pic = (src, alt = '') => { const im = new Image(); im.src = src; im.alt = alt; return im; };
 
   PROJECTS.forEach(p => {
-    const card = document.createElement('article');
-    card.className = 'pcard'; card.tabIndex = 0; card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `${p.title}: open details`);
+    const card = document.createElement('article'); card.className = 'pcard';
     card.innerHTML = `<div class="art">${artSvg(p)}</div>
-      <div class="body"><span class="kind"></span><h3></h3><p></p>
-      <div class="foot"><span class="status ${p.state}"></span><span class="more-cue">Details</span></div></div>`;
-    card.querySelector('.kind').textContent = p.kind;
-    card.querySelector('h3').textContent = p.title;
-    card.querySelector('p').textContent = p.text;
-    card.querySelector('.status').textContent = p.status;
-    probe(p).then(list => { if (list.length) { const im = new Image(); im.src = list[0]; im.alt = ''; card.querySelector('.art').replaceChildren(im); } });
-    const open = () => openProject(p);
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      <div class="body"><span class="kind"></span><h3><button type="button"></button></h3><p></p>
+      <div class="foot"><span class="status ${p.state}"></span><span class="more-cue" aria-hidden="true">Details</span></div></div>`;
+    card.querySelector('.kind').textContent = p.kind; card.querySelector('h3 button').textContent = p.title;
+    card.querySelector('p').textContent = p.text; card.querySelector('.status').textContent = p.status;
+    if (p.shots.length) card.querySelector('.art').replaceChildren(pic('projects/' + p.shots[0]));
+    card.addEventListener('click', () => openProject(p));
     grid.appendChild(card);
   });
 
   function openProject(p) {
-    const shots = found[p.slug] || [];
     const media = dlg.querySelector('.pm-media'), thumbs = dlg.querySelector('.pm-thumbs');
-    const show = src => { const im = new Image(); im.src = src; im.alt = `${p.title} screenshot`; media.replaceChildren(im); };
-    if (shots.length) show(shots[0]); else media.innerHTML = artSvg(p);
-    thumbs.replaceChildren(...shots.slice(0, 8).map((src, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Screenshot ${i + 1}`);
-      const im = new Image(); im.src = src; im.alt = ''; b.appendChild(im);
-      b.addEventListener('click', () => { show(src); thumbs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-      if (i === 0) b.classList.add('on');
-      return b;
+    const show = f => media.replaceChildren(pic('projects/' + f, `${p.title} screenshot`));
+    if (p.shots.length) show(p.shots[0]); else media.innerHTML = artSvg(p);
+    thumbs.replaceChildren(...p.shots.map((f, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Screenshot ${i + 1}`); b.appendChild(pic('projects/' + f));
+      b.addEventListener('click', () => { show(f); [...thumbs.children].forEach(x => x.classList.toggle('on', x === b)); });
+      b.classList.toggle('on', i === 0); return b;
     }));
-    thumbs.hidden = shots.length < 2;
-    dlg.querySelector('.pm-kind').textContent = p.kind;
-    dlg.querySelector('.pm-title').textContent = p.title;
+    thumbs.hidden = p.shots.length < 2;
+    dlg.querySelector('.pm-kind').textContent = p.kind; dlg.querySelector('.pm-title').textContent = p.title;
     const st = dlg.querySelector('.pm-status'); st.textContent = p.status; st.className = 'status pm-status ' + p.state;
-    dlg.querySelector('.pm-text').replaceChildren(...(p.more || [p.text]).map(t => { const el = document.createElement('p'); el.textContent = t; return el; }));
-    const link = dlg.querySelector('.pm-link');
-    if (p.link) { link.href = p.link; link.hidden = false; } else link.hidden = true;
-    dlg.showModal();
+    dlg.querySelector('.pm-text').replaceChildren(...p.more.map(t => { const el = document.createElement('p'); el.textContent = t; return el; }));
+    const link = dlg.querySelector('.pm-link'); link.hidden = !p.link; if (p.link) link.href = p.link;
+    dlg.showModal(); dlg.scrollTop = 0;
+    history.replaceState(null, '', '#' + p.slug);   // so the address can be copied and shared
   }
+  dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
   // Projects start closed; the button opens and closes the whole grid.
-  const toggle = document.getElementById('ptoggle'), drawer = document.getElementById('pdrawer');
   document.getElementById('pcount').textContent = PROJECTS.length;
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', open);
-    toggle.querySelector('.pt-label').textContent = open ? 'Hide projects' : 'Show all projects';
-    drawer.classList.toggle('open', open);
-    drawer.inert = !open;
-  });
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', open); toggle.querySelector('.pt-label').textContent = open ? 'Hide projects' : 'Show all projects';
+    drawer.classList.toggle('open', open); drawer.inert = !open;
+  }
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  // A shared link such as seankearney.ca/#neath-fit opens that project.
+  const shared = PROJECTS.find(p => '#' + p.slug === location.hash);
+  if (shared) { setOpen(true); document.getElementById('projects').scrollIntoView({ behavior: 'instant' }); openProject(shared); }
 })();
 
 /* ---------- albums slider ---------- */
 (() => {
-  const rail = document.getElementById('rail');
-  const back = document.getElementById('albumsBack');
-  const titleEl = document.getElementById('albumsTitle'), metaEl = document.getElementById('albumsMeta');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ms = n => reduced ? 0 : n;
-
-  const phCache = {};
-  const ph = seed => phCache[seed] || (phCache[seed] = placeholder(seed));
-  const photosOf = (a, ai) => {
-    const files = a.behance ? (BEHANCE_PHOTOS[a.behance] || []) : (a.photos || []);
-    if (files.length) return files.map((f, k) => a.behance
-      ? { src: BEHANCE_CDN + 'max_1200/' + f, full: BEHANCE_CDN + 'fs/' + f, alt: `${a.title}, ${a.date}, photo ${k + 1}` }
-      : { src: `photos/albums/${a.folder}/${f}`, alt: `${a.title}, ${a.date}, photo ${k + 1}` });
-    return SHOW_PLACEHOLDERS ? Array.from({ length: 6 }, (_, k) => ({ src: ph(ai * 7 + k + 20), alt: '' })) : [];
-  };
-  const albums = ALBUMS.map((a, ai) => ({ ...a, list: photosOf(a, ai) })).filter(a => a.list.length);
-
-  const years = albums.map(a => +a.date.slice(-4));
-  const overviewMeta = `${albums.length} albums, ${Math.min(...years)} to ${Math.max(...years)}`;
-  let mode = 'overview', openIdx = -1, busy = false;
-
-  function setHead(title, meta, showBack) {
-    titleEl.textContent = title; metaEl.textContent = meta; back.hidden = !showBack;
+  const $ = id => document.getElementById(id), rail = $('rail'), back = $('albumsBack'), chips = $('albumChips');
+  const titleEl = $('albumsTitle'), metaEl = $('albumsMeta'), ms = n => reduced ? 0 : n;
+  const cdn = (size, f) => `${BEHANCE_CDN}${size}/${f}`;
+  const albums = ALBUMS.map(a => ({ ...a, list: (BEHANCE_PHOTOS[a.behance] || []).map((f, k) => ({
+    cover: cdn('disp', f), src: cdn('max_1200', f), full: cdn('fs', f), alt: `${a.title}, ${a.date}, photo ${k + 1}`, cap: `${a.title}, ${a.date}` })) })).filter(a => a.list.length);
+  let mode = 'overview', openIdx = -1, busy = false, filter = 'All';
+  const shown = () => albums.map((a, i) => i).filter(i => filter === 'All' || (albums[i].tag || '').split(',').map(t => t.trim()).includes(filter));
+  function meta() {
+    const s = shown().map(i => albums[i]), y = s.map(a => +a.date.slice(-4)), lo = Math.min(...y), hi = Math.max(...y);
+    return `${s.length} album${s.length === 1 ? '' : 's'}, ${lo === hi ? lo : lo + ' to ' + hi}`;
+  }
+  function setHead(title, text, inAlbum) {
+    titleEl.textContent = title; metaEl.textContent = text; back.hidden = !inAlbum; chips.hidden = inAlbum;
     if (!reduced) [titleEl, metaEl].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }));
   }
 
-  function renderOverview() {
-    rail.innerHTML = '';
-    albums.forEach((a, i) => {
-      const b = document.createElement('button');
-      b.className = 'card'; b.dataset.i = i;
-      b.setAttribute('aria-label', `Open album: ${a.title}, ${a.date}, ${a.list.length} photos`);
-      b.innerHTML = `<span class="cover"><img alt="" draggable="false" loading="lazy"></span><span class="t"></span><span class="d"></span>`;
-      b.querySelector('img').src = a.list[0].src;
-      b.querySelector('.t').textContent = a.title; b.querySelector('.d').textContent = a.date;
-      b.addEventListener('click', () => { if (!dragged) openAlbum(i); });
-      rail.appendChild(b);
+  const tags = ['All', ...new Set(albums.flatMap(a => (a.tag || '').split(',').map(t => t.trim()).filter(Boolean)))];
+  chips.replaceChildren(...tags.map(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', t === filter);
+    b.addEventListener('click', () => {
+      if (busy || t === filter) return; filter = t; [...chips.children].forEach(c => c.setAttribute('aria-pressed', c === b));
+      renderOverview(); rail.scrollLeft = 0; metaEl.textContent = meta(); enter();
     });
-  }
+    return b;
+  }));
+  const enter = (from = 0) => [...rail.children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+    { duration: ms(420), delay: ms(Math.min(Math.abs(k - from), 8) * 45), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
 
+  function renderOverview() {
+    rail.replaceChildren(...shown().map(i => {
+      const a = albums[i], b = document.createElement('button');
+      b.className = 'card'; b.dataset.i = i; b.setAttribute('aria-label', `Open album: ${a.title}, ${a.date}, ${a.list.length} photos`);
+      b.innerHTML = `<span class="cover"><img alt="" draggable="false" loading="lazy" decoding="async"></span><span class="t"></span><span class="d"></span>`;
+      b.querySelector('img').src = a.list[0].cover; b.querySelector('.t').textContent = a.title; b.querySelector('.d').textContent = a.date;
+      b.addEventListener('pointerenter', () => { new Image().src = a.list[0].src; }, { once: true });
+      b.addEventListener('click', () => { if (!dragged) openAlbum(i); });
+      return b;
+    }));
+  }
   function renderAlbum(i) {
-    rail.innerHTML = '';
-    albums[i].list.forEach((p, k) => {
-      const fig = document.createElement('figure');
-      fig.className = 'shot'; fig.tabIndex = 0; fig.setAttribute('role', 'button');
-      fig.setAttribute('aria-label', `Open photo ${k + 1} of ${albums[i].list.length}`);
-      const img = new Image(); img.alt = p.alt; img.draggable = false; if (k > 3) img.loading = 'lazy'; img.src = p.src;
-      fig.appendChild(img);
-      const big = { src: p.full || p.src, alt: p.alt };
-      fig.addEventListener('click', () => { if (!dragged) openPhoto(big); });
-      fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPhoto(big); } });
-      rail.appendChild(fig);
-    });
+    rail.replaceChildren(...albums[i].list.map((p, k) => {
+      const b = document.createElement('button'), img = new Image(); b.className = 'shot'; b.setAttribute('aria-label', `Open photo ${k + 1} of ${albums[i].list.length}`);
+      img.alt = ''; img.draggable = false; if (k > 3) img.loading = 'lazy'; img.src = p.src; b.appendChild(img);
+      b.addEventListener('click', () => { if (!dragged) viewer.start(albums[i].list, k); });
+      return b;
+    }));
   }
 
   // Open an album: other covers drop away, the chosen cover grows into the first photo,
   // and the rest of the album slides in from the right.
   async function openAlbum(i) {
     if (busy || mode !== 'overview') return; busy = true;
-    const cards = [...rail.children], card = cards[i];
-    const from = card.querySelector('.cover').getBoundingClientRect();
-    await Promise.all(cards.map(c => {
-      if (c === card) return c.querySelectorAll('.t,.d').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(160), fill: 'forwards' })) || Promise.resolve();
-      const dist = Math.abs(+c.dataset.i - i);
+    const cards = [...rail.children], at = cards.findIndex(c => +c.dataset.i === i), card = cards[at], from = card.querySelector('.cover').getBoundingClientRect();
+    const first1 = new Image(); first1.src = albums[i].list[0].src;
+    const ready = Promise.race([first1.decode().catch(() => {}), new Promise(r => setTimeout(r, 900))]);   // so it never grows into an empty box
+    await Promise.all([ready, ...cards.map((c, k) => {
+      if (c === card) { c.querySelectorAll('.t,.d').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(160), fill: 'forwards' })); return null; }
       return c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(18px) scale(.96)' }],
-        { duration: ms(240), delay: ms(Math.min(dist, 6) * 30), easing: 'ease-in', fill: 'forwards' }).finished;
-    }));
+        { duration: ms(240), delay: ms(Math.min(Math.abs(k - at), 6) * 30), easing: 'ease-in', fill: 'forwards' }).finished;
+    })]);
     renderAlbum(i); rail.scrollLeft = 0; mode = 'album'; openIdx = i;
     setHead(albums[i].title, `${albums[i].date}, ${albums[i].list.length} photos`, true);
-    const shots = [...rail.children], first = shots[0], to = first.getBoundingClientRect();
-    const s = from.height / to.height;
+    const shots = [...rail.children], first = shots[0], to = first.getBoundingClientRect(), s = from.height / to.height;
     first.animate([
       { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${s})`, clipPath: `inset(0 ${Math.max(0, 100 - (from.width / s) / to.width * 100)}% 0 0 round 4px)` },
       { transformOrigin: '0 0', transform: 'none', clipPath: 'inset(0 0% 0 0 round 4px)' }
     ], { duration: ms(560), easing: 'cubic-bezier(.2,.8,.2,1)' });
     shots.slice(1).forEach((el, k) => el.animate([{ opacity: 0, transform: 'translateX(90px)' }, { opacity: 1, transform: 'none' }],
-      { duration: ms(520), delay: ms(140 + k * 70), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+      { duration: ms(520), delay: ms(140 + Math.min(k, 8) * 70), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
     setTimeout(() => { busy = false; back.focus({ preventScroll: true }); }, ms(500));
   }
-
   // Back to the overview: photos slide out, covers come back in around the album you left.
   async function closeAlbum() {
     if (busy || mode !== 'album') return; busy = true;
     await Promise.all([...rail.children].map((el, k) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }],
       { duration: ms(220), delay: ms(Math.min(k, 6) * 30), easing: 'ease-in', fill: 'forwards' }).finished));
     renderOverview(); mode = 'overview';
-    const card = rail.children[openIdx];
+    const k = [...rail.children].findIndex(c => +c.dataset.i === openIdx), card = rail.children[k];
+    setHead('Albums', meta(), false);
     rail.scrollLeft = Math.max(0, card.offsetLeft - rail.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft));
-    setHead('Albums', overviewMeta, false);
-    [...rail.children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }],
-      { duration: ms(420), delay: ms(Math.min(Math.abs(k - openIdx), 8) * 45), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-    setTimeout(() => { busy = false; card.focus({ preventScroll: true }); }, ms(420));
+    enter(k); setTimeout(() => { busy = false; card.focus({ preventScroll: true }); }, ms(420));
   }
-
   back.addEventListener('click', closeAlbum);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'album' && !lightbox.open) closeAlbum(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'album' && !document.querySelector('dialog[open]')) closeAlbum(); });
 
-  // Arrow buttons page the slider.
-  document.getElementById('railPrev').addEventListener('click', () => rail.scrollBy({ left: -rail.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' }));
-  document.getElementById('railNext').addEventListener('click', () => rail.scrollBy({ left: rail.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' }));
+  const page = d => rail.scrollBy({ left: d * rail.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' });
+  $('railPrev').addEventListener('click', () => page(-1)); $('railNext').addEventListener('click', () => page(1));
 
   // Click-and-drag scrolling with a mouse (touch screens scroll natively).
   let down = false, dragged = false, sx = 0, sl = 0, vx = 0, lx = 0, lt = 0;
   rail.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse') { dragged = false; return; }
     down = true; dragged = false; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); vx = 0;
   });
   addEventListener('pointermove', e => {
     if (!down) return;
     if (!dragged && Math.abs(e.clientX - sx) > 6) { dragged = true; rail.classList.add('dragging'); }
-    if (dragged) {
-      rail.scrollLeft = sl - (e.clientX - sx);
-      const now = performance.now(); vx = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now;
-    }
+    if (dragged) { rail.scrollLeft = sl - (e.clientX - sx); const now = performance.now(); vx = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now; }
   });
-  addEventListener('pointerup', () => {
+  const release = () => {
     if (!down) return; down = false;
-    if (dragged) {
-      // A little glide after letting go, then snap back on.
-      let v = vx * 16;
-      const glide = () => { if (Math.abs(v) < 0.5) { rail.classList.remove('dragging'); return; } rail.scrollLeft -= v; v *= 0.92; requestAnimationFrame(glide); };
-      reduced ? rail.classList.remove('dragging') : requestAnimationFrame(glide);
-      setTimeout(() => { dragged = false; }, 0);
-    }
-  });
+    if (!dragged) return;
+    let v = vx * 16; // a little glide after letting go, then snap back on
+    const glide = () => { if (Math.abs(v) < 0.5) { rail.classList.remove('dragging'); return; } rail.scrollLeft -= v; v *= 0.92; requestAnimationFrame(glide); };
+    reduced ? rail.classList.remove('dragging') : requestAnimationFrame(glide);
+    setTimeout(() => { dragged = false; }, 0);
+  };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
 
-  renderOverview(); setHead('Albums', overviewMeta, false);
+  renderOverview(); setHead('Albums', meta(), false);
 })();
+
+document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
